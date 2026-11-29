@@ -1,0 +1,52 @@
+// Adds the camera permission and its explanation text to the native projects.
+// Run after `npx cap add android` / `npx cap add ios` (the npm scripts do this for you).
+// Safe to run more than once.
+import fs from 'node:fs';
+
+const CAMERA_TEXT = 'HSE Site Check uses the camera to photograph workers wearing their PPE and site conditions for your daily HSE records.';
+const PHOTOS_TEXT = 'HSE Site Check lets you pick an existing photo of a worker or the site from your library.';
+let changed = 0;
+
+// ---------- Android ----------
+const manifest = 'android/app/src/main/AndroidManifest.xml';
+if (fs.existsSync(manifest)) {
+  let xml = fs.readFileSync(manifest, 'utf8');
+  const add = [
+    '<uses-permission android:name="android.permission.CAMERA" />',
+    '<uses-feature android:name="android.hardware.camera" android:required="false" />'
+  ].filter(line => !xml.includes(line.split(' ')[1]));
+  if (add.length) {
+    xml = xml.replace(/(<manifest[^>]*>)/, `$1\n    ${add.join('\n    ')}`);
+    fs.writeFileSync(manifest, xml);
+    changed++;
+    console.log('Android: camera permission added');
+  } else console.log('Android: already patched');
+}
+
+// ---------- iOS ----------
+const plist = 'ios/App/App/Info.plist';
+if (fs.existsSync(plist)) {
+  let p = fs.readFileSync(plist, 'utf8');
+  const keys = {
+    NSCameraUsageDescription: `<string>${CAMERA_TEXT}</string>`,
+    NSPhotoLibraryUsageDescription: `<string>${PHOTOS_TEXT}</string>`,
+    UIFileSharingEnabled: '<true/>',
+    LSSupportsOpeningDocumentsInPlace: '<true/>',
+    ITSAppUsesNonExemptEncryption: '<false/>'
+  };
+  let add = '';
+  for (const [k, v] of Object.entries(keys)) if (!p.includes(`<key>${k}</key>`)) add += `\t<key>${k}</key>\n\t${v}\n`;
+  if (add) {
+    p = p.replace(/<dict>/, `<dict>\n${add}`);
+    fs.writeFileSync(plist, p);
+    changed++;
+    console.log('iOS: camera, photo library and Files app keys added');
+  } else console.log('iOS: already patched');
+  const priv = 'ios/App/App/PrivacyInfo.xcprivacy';
+  if (!fs.existsSync(priv)) {
+    fs.copyFileSync('resources/ios/PrivacyInfo.xcprivacy', priv);
+    console.log('iOS: PrivacyInfo.xcprivacy copied. In Xcode, drag it into the App group so it joins the App target.');
+  }
+}
+
+if (!fs.existsSync(manifest) && !fs.existsSync(plist)) console.log('No native projects yet. Run `npx cap add android` or `npx cap add ios` first.');

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HSE Site Check</title>
+<meta name="theme-color" content="#0b4f96">
+<meta name="description" content="Daily PPE roll call with photos, landslide watch and PDF reports for construction sites.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HSE Check">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="vendor/native.js"></script>
+<script>try{var k=localStorage.getItem('hse.skin');if(k&&k!=='auto')document.documentElement.setAttribute('data-skin',k)}catch(e){}</script>
+<style>
+/* VOICE: a calm field tool for a site HSE officer: one job per screen, big targets, plain words.
+   IDEA: the ISO 7010 mandatory-PPE sign board: signal-blue discs with pictograms.
+   PICTURE: the roll call itself: each face with its five PPE signs, ringed by today's status.
+   COLOUR and TYPE: signal-blue band on white or deep night; safety green, yellow, red only for status; hi-vis orange for the camera. Barlow Semi Condensed + Barlow (DIN signage feel). Six themes on request.
+   LAYOUT: blue header band, one column on phones, two-pane roll call and top tabs from 960px, bottom tabs below; sheets for checking and editing. */
+:root{color-scheme:light dark;--maxw:720px;
+--bg:light-dark(#ffffff,#0a1622);--panel:light-dark(#f2f5f8,#112236);--panel2:light-dark(#e3e9ef,#1a3049);
+--ink:light-dark(#0d1a27,#e9f0f7);--muted:light-dark(#4f6072,#9db0c4);--line:light-dark(#d3dce5,#25405c);
+--band:light-dark(#0b4f96,#0c3563);--blue:light-dark(#0b5cb5,#6aaeff);--blueBg:#0b5cb5;--onPri:#fff;--tile:#10263c;--markBg:#0b5cb5;
+--ok:light-dark(#157f45,#45d185);--okBg:light-dark(#e2f4e9,#123a27);--bad:light-dark(#c4182f,#ff7486);--badBg:light-dark(#fde5e8,#45161f);
+--warn:#f2b705;--hivis:#ff6a13;--bw:1px}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#fff;--panel:#f2f5f8;--panel2:#e3e9ef;--ink:#0d1a27;--muted:#4f6072;--line:#d3dce5;--band:#0b4f96;--blue:#0b5cb5;--ok:#157f45;--okBg:#e2f4e9;--bad:#c4182f;--badBg:#fde5e8}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-skin=light]{color-scheme:light}
+:root[data-skin=dark]{color-scheme:dark}
+:root[data-skin=midnight]{color-scheme:dark;--bg:#06101f;--panel:#0c1b33;--panel2:#142a4c;--ink:#e8f1ff;--muted:#97aed2;--line:#213c66;--band:#081734;--blue:#62ccff;--blueBg:#1a7fe0;--tile:#0a1730;--ok:#4be08f;--okBg:#0f3424;--bad:#ff7a8c;--badBg:#3f1621}
+:root[data-skin=sun]{color-scheme:light;--bg:#fff;--panel:#fff;--panel2:#e8ecf0;--ink:#000;--muted:#262f39;--line:#56616d;--band:#002f6c;--blue:#003f9e;--blueBg:#003f9e;--ok:#0b6b35;--okBg:#d6f0e0;--bad:#ad0019;--badBg:#ffdfe3;--bw:2px}
+:root[data-skin=hivis]{color-scheme:dark;--bg:#121212;--panel:#1d1d1d;--panel2:#2b2b2b;--ink:#f6f6f6;--muted:#bbbbbb;--line:#3d3d3d;--band:#1d1d1d;--blue:#ff9a4d;--blueBg:#ff7a1a;--onPri:#1a0a00;--tile:#2b2b2b;--markBg:#ff7a1a;--ok:#4cd98a;--okBg:#123522;--bad:#ff6b7a;--badBg:#40161c}
+:root[data-skin=hivis] .top{box-shadow:inset 0 -6px 0 #ff7a1a}
+@media(min-width:700px){:root{--maxw:920px}}
+@media(min-width:960px){:root{--maxw:1180px}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+h2,h3,.big,.brand h1,.lvlpanel b,.ttl b,.rep-h b,summary,.skin b{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+h2{font-size:26px;line-height:1.1;margin:4px 0 12px;font-weight:700}
+h3{font-size:19px;line-height:1.2;margin:20px 0 6px;font-weight:700}
+small,.muted{color:var(--muted)}small{font-size:13px}
+.hide{display:none!important}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--band);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px) 14px}
+.top-in{max-width:var(--maxw);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.mark{flex:none;width:44px;height:44px;border-radius:50%;background:var(--markBg);border:3px solid #fff;display:grid;place-items:center}
+.mark svg{width:28px;height:28px}
+.brand{flex:1 1 150px}
+.brand h1{margin:0;font-size:23px;line-height:1.05;font-weight:700}
+.brand p{margin:2px 0 0;font-size:13px;color:#d4e5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hacts{display:flex;gap:8px;flex:none}
+@media(max-width:600px){.brand{flex:1 1 0}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hacts{order:2}.tbar{order:3;flex:1 1 100%;flex-wrap:nowrap}.tbar input[type=date]{flex:1 1 120px}.lvl{flex:none}}
+.top input[type=date]{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:12px;padding:8px 10px;min-height:44px;font-size:16px;color-scheme:dark}
+.lvl{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:600;background:#fff;color:#0d1a27;white-space:nowrap}
+.lvl i{width:11px;height:11px;border-radius:50%;background:#1f9d55;flex:none}
+.lvl.warn i{background:#f2b705;box-shadow:0 0 0 1px #8a6a00}.lvl.bad{background:#e0243b;color:#fff}.lvl.bad i{background:#fff}
+@media(max-width:420px){.lvl .lb{display:none}}
+.hbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.hbtn svg{width:22px;height:22px}
+.hbtn.on{background:#fff;color:#0d1a27}
+main{max-width:var(--maxw);margin:0 auto;padding:16px max(4vw,16px) calc(112px + env(safe-area-inset-bottom))}
+.banner{max-width:var(--maxw);margin:12px auto 0;padding:10px 14px;border-radius:12px;font-size:14px;border:1px solid var(--line);background:var(--panel)}
+.banner.warn{background:#fff4cc;color:#3d2e00;border-color:#e8c860}.banner.bad{background:var(--badBg);color:var(--bad);border-color:var(--bad)}
+@media(max-width:1212px){.banner{margin:12px 16px 0}}
+.card{background:var(--panel);border:var(--bw) solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.sum-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.big{font-size:42px;line-height:1;font-weight:700;white-space:nowrap}
+.meter{display:flex;height:12px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;transition:width .3s}
+.m-ok{background:var(--ok)}.m-bad{background:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted)}.legend b{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:12px;border:var(--bw) solid transparent;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;white-space:nowrap;line-height:1.2}
+.btn svg{width:20px;height:20px;flex:none}
+.pri{background:var(--blueBg);color:var(--onPri)}.hv{background:var(--hivis);color:#1f0c00}.danger{background:#c4182f;color:#fff}
+.ghost{background:var(--bg);border-color:var(--line);color:var(--ink)}.ghost.bad{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}.grow{flex:1 1 auto}
+.link{background:none;border:0;color:var(--blue);font-weight:600;font-size:15px;padding:10px 0;min-height:44px;cursor:pointer}.link.bad{color:var(--bad)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 12px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:42px;padding:6px 14px;border-radius:999px;border:var(--bw) solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blueBg);border-color:var(--blueBg);color:var(--onPri)}
+input[type=search],.fld input,.fld select,.fld textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:var(--bw) solid var(--line);background:var(--bg);font-size:16px}
+.fld input[readonly]{background:var(--panel2)}
+.fld textarea{resize:vertical;min-height:70px}
+.toolbar input{flex:1 1 200px}
+.roll{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"t w s" "t p p";gap:2px 12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:var(--bw) solid var(--line);background:var(--panel);cursor:pointer}
+.row:active{background:var(--panel2)}
+.thumb{grid-area:t;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--panel2);display:grid;place-items:center;font:700 19px "Barlow Semi Condensed",sans-serif;color:var(--muted);align-self:start;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.lg{width:84px;height:84px;font-size:26px;border-radius:16px}
+.who{grid-area:w;display:grid}
+.who b{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{grid-area:s;align-self:start;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.st-ok{background:var(--okBg);color:var(--ok)}.st-bad{background:var(--badBg);color:var(--bad)}.st-none{background:var(--panel2);color:var(--muted)}
+.pics{grid-area:p;display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.mini{width:28px;height:28px;border-radius:50%;background:var(--tile);display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ring,transparent)}
+.mini .pic{width:20px;height:20px}
+.s-worn{--ring:var(--ok)}.s-missing{--ring:var(--bad)}.s-damaged{--ring:var(--warn)}.s-none{opacity:.7}
+.keyline{font-size:13px;margin:12px 2px 0}
+.empty ol{padding-left:22px;margin:6px 0 14px}.empty li{margin:4px 0}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.vh h2{margin:0}.vh h2 small{font:500 15px Barlow,sans-serif;margin-left:6px}
+#cq{margin-bottom:12px}
+.note{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted);background:var(--panel);border:var(--bw) dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.note svg{width:20px;height:20px;flex:none}
+.tog{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;font-size:16px}
+.tog input{width:24px;height:24px;accent-color:#0b5cb5;flex:none;margin:0}
+.tog.inline{min-height:44px;padding:0;font-weight:600;font-size:15px}
+.sheet-wrap{position:fixed;inset:0;background:rgba(3,10,18,.62);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap.dlgw{z-index:50;align-items:center}
+.sheet{background:var(--bg);width:100%;max-width:600px;max-height:96vh;max-height:96dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(28px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}.meter i{transition:none}}
+@media(min-width:640px){.sheet-wrap{align-items:center}.sheet{border-radius:18px;max-height:92vh}}
+.sh-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ttl{flex:1;display:grid}.ttl b{font-size:22px;line-height:1.1}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:26px;line-height:1;cursor:pointer}
+.sh-body{overflow:auto;padding:16px;flex:1;overscroll-behavior:contain}
+.sh-body fieldset{border:0;margin:0;padding:0;min-width:0}
+.sh-foot{display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.sh-foot .btn{flex:1 1 30%}
+.shot{position:relative;border-radius:14px;overflow:hidden;background:var(--panel2);aspect-ratio:1/1;display:grid;place-items:center;max-height:50vh;width:100%}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.shot.busy{opacity:.5}
+.shot-empty{display:grid;justify-items:center;gap:8px;color:var(--muted);padding:20px;text-align:center}
+.shot-empty svg{width:46px;height:46px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.row2 .btn{flex:1 1 150px}
+.row2.sep{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.h3row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ppe{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ppe .seg{grid-column:1/-1}
+@media(min-width:540px){.ppe{grid-template-columns:48px minmax(0,1fr) 270px}.ppe .seg{grid-column:auto}}
+.tile{flex:none;width:48px;height:48px;border-radius:50%;background:var(--tile);display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+.tile .pic{width:32px;height:32px}
+.lbl{display:grid;line-height:1.3}.lbl b{font-size:16px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:var(--bw) solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.seg button{min-height:44px;border:0;border-left:1px solid var(--line);background:none;padding:8px 6px;font-weight:600;font-size:15px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--blueBg);color:var(--onPri)}
+.ppe [data-st=worn][aria-pressed=true],[data-ctl] [data-v=yes][aria-pressed=true]{background:#157f45;color:#fff}
+.ppe [data-st=missing][aria-pressed=true],[data-fit] [data-v="0"][aria-pressed=true],[data-ctl] [data-v=no][aria-pressed=true]{background:#c4182f;color:#fff}
+.ppe [data-st=damaged][aria-pressed=true]{background:var(--warn);color:#1f1600}
+[data-ctl] [data-v=na][aria-pressed=true]{background:#5d6b79;color:#fff}
+.fld{display:grid;gap:5px;margin-top:12px}.fld>span{font-size:14px;font-weight:600}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.err{color:var(--bad);font-size:14px;font-weight:600;min-height:20px;margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:440px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.refrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ppeblk{border:var(--bw) solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.ppehead{display:flex;align-items:center;gap:12px}.ppehead b{font-size:16px}
+.ppeblk.off .ppebody{display:none}.ppeblk.off .tile{opacity:.4}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sw button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:6px 13px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:600;cursor:pointer}
+.sw i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.sw button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+fieldset:disabled .sw button:not([aria-pressed=true]),fieldset:disabled [data-pick]{display:none}
+details.code{margin-top:12px}details.code summary{font:600 15px Barlow,sans-serif;color:var(--blue);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.lvlpanel{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:16px;margin-bottom:12px;color:#fff;background:#157f45}
+.lvlpanel.warn{background:var(--warn);color:#1f1600}.lvlpanel.bad{background:#c4182f}
+.lvlpanel b{display:block;font-size:32px;line-height:1.05}
+.lvlpanel small{color:inherit;opacity:.88;font-size:13px}
+.lvlpanel span{display:block;font-size:15px;line-height:1.35}
+.lvlpanel svg{width:64px;height:58px}
+.site details,.acc details{background:var(--panel);border:var(--bw) solid var(--line);border-radius:14px;margin-bottom:10px}
+.site summary,.acc summary{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:56px;cursor:pointer;font-weight:700;font-size:19px;list-style:none}
+.site summary::-webkit-details-marker,.acc summary::-webkit-details-marker{display:none}
+.site summary small,.acc summary small{margin-left:auto;font:500 14px Barlow,sans-serif;text-align:right}
+.site summary::after,.acc summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 2px 4px 4px}
+.site details[open] summary::after,.acc details[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.sec{padding:0 16px 14px}
+.sec .tog{border-top:1px solid var(--line)}
+.sec p{margin:0 0 10px}
+.crit{font-style:normal;font-size:12px;font-weight:700;color:var(--bad);background:var(--badBg);padding:1px 7px;border-radius:6px;margin-left:6px;white-space:nowrap}
+.ctl{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.ctl>span{font-size:16px;line-height:1.35}
+@media(min-width:560px){.ctl{grid-template-columns:minmax(0,1fr) 230px;align-items:center}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+.gal figure{margin:0;display:grid;gap:6px}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--panel2);display:block}
+.gal input{min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+.saved{font-size:13px;text-align:center;margin:10px 0 0}
+.rep-h{display:flex;gap:12px;align-items:center}.rep-h b{font-size:21px;display:block;line-height:1.15}
+.rep-h svg{width:40px;height:40px;flex:none;color:var(--blue)}
+.status{min-height:22px;font-size:14px;color:var(--muted);text-align:center}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.skin{display:grid;gap:8px;text-align:left;padding:10px;border-radius:14px;border:var(--bw) solid var(--line);background:var(--bg);cursor:pointer;min-height:44px}
+.skin[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.skin b{font-size:17px;line-height:1.1}.skin small{line-height:1.3}
+.skin i{display:flex;height:30px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.skin i u{flex:1}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.lic{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);border-radius:10px;padding:10px;max-height:260px;overflow:auto;margin:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:var(--bw) solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;padding:6px 4px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+.tabs a svg{width:24px;height:24px;flex:none}
+.tabs a[aria-current=page]{color:var(--blue)}
+.tabs a[aria-current=page] svg{stroke-width:2.4}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0d1a27;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;width:max-content;max-width:calc(100vw - 32px);z-index:70;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 6px 24px rgba(0,0,0,.25);border:1px solid #2b4560}
+#toast.on{opacity:1}
+.dlg{background:var(--bg);border-radius:16px;padding:18px;width:calc(100% - 32px);max-width:440px;max-height:92vh;overflow:auto}
+.dlg p{margin:0 0 6px;font-size:17px}
+.dlg .hint{font-size:14px}
+.dlg textarea{width:100%;min-height:200px;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel);font-size:14px}
+.dlg .ic{width:56px;height:56px;border-radius:50%;background:var(--blueBg);color:var(--onPri);display:grid;place-items:center;margin-bottom:10px}
+.dlg .ic svg{width:30px;height:30px}
+.code-big{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;background:var(--panel2);border-radius:12px;padding:14px;margin:10px 0;user-select:all}
+@media(min-width:700px) and (max-width:959px){.roll{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+@media(max-width:370px){.sh-foot .btn.ghost[data-close]{display:none}.brand h1{font-size:20px}.mark{width:40px;height:40px}.sh-foot .btn{padding:10px 8px}.row{grid-template-columns:48px minmax(0,1fr) auto}.thumb{width:48px;height:48px}.big{font-size:34px}.btn{padding:10px 12px}main{padding-left:12px;padding-right:12px}}
+@media(min-width:960px){
+ .tabs{position:sticky;top:0;bottom:auto;display:flex;justify-content:center;gap:6px;padding:0 16px;border-top:0;border-bottom:var(--bw) solid var(--line);background:var(--bg)}
+ .tabs a{flex-direction:row;gap:8px;min-height:54px;padding:0 22px;font-size:16px;border-bottom:3px solid transparent}
+ .tabs a[aria-current=page]{border-bottom-color:var(--blue)}
+ main{padding-bottom:56px}
+ #toast{bottom:28px}
+ .roll{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+ #v-today:not([hidden]):not(.nocrew){display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 24px;align-items:start}
+ #v-today .sum{grid-column:1;grid-row:1/span 3;position:sticky;top:78px;margin:0}
+ #todayTools,#roll,#keyline{grid-column:2}
+ #v-today .sum-top{flex-direction:column;align-items:stretch}
+ .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+ #siteForm{columns:2 380px;column-gap:16px}
+ #siteForm>*{break-inside:avoid}
+ #siteForm>.lvlpanel,#siteForm>.saved{column-span:all}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><path d="M4.6 15.2a7.4 7.4 0 0 1 14.8 0z"/><rect x="1.6" y="15.2" width="20.8" height="3" rx="1.2"/></g></svg></span>
+  <div class="brand"><h1>HSE site check</h1><p id="siteName">Construction and landslide safety</p></div>
+  <div class="tbar"><input type="date" id="date" aria-label="Check date"><a class="lvl" id="lvlChip" href="#site"><i></i><span><span class="lb">Landslide: </span><b>Normal</b></span></a></div><div class="hacts"><button class="hbtn" id="lockBtn" hidden aria-label="Admin lock"></button><button class="hbtn" id="setBtn" aria-label="Settings, themes and help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+</div></header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13.5l2 2 4-4.5"/></svg>Today</a>
+  <a href="#crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.4c2.4.3 4 2 4.5 4.6"/></svg>Crew</a>
+  <a href="#site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20h20L13.5 6l-3 5-2-2z"/><circle cx="18" cy="6.5" r="1.2"/><circle cx="20.6" cy="11" r="1"/></svg>Site</a>
+  <a href="#reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 10v7M9 14l3 3 3-3"/></svg>Reports</a>
+</nav>
+<div id="banner" class="banner" hidden></div>
+<main>
+  <section id="v-today" class="view">
+    <div class="card sum" id="todaySum">
+      <div class="sum-top"><div><div class="big" id="sumBig">0 of 0</div><div class="muted" id="sumSub">people checked today</div></div><button class="btn pri" id="nextBtn">Start roll call</button></div>
+      <div class="meter" aria-hidden="true"><i class="m-ok" id="mOk"></i><i class="m-bad" id="mBad"></i></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="toolbar" id="todayTools">
+      <div class="chips" id="filter" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To check</button><button data-f="bad" aria-pressed="false">Issues</button></div>
+      <input type="search" id="q" placeholder="Search name, trade or ID" aria-label="Search crew">
+    </div>
+    <div class="roll" id="roll"></div>
+    <p class="keyline muted" id="keyline">Ring around each PPE sign: <span class="dot" style="background:var(--ok)"></span>worn <span class="dot" style="background:var(--bad);margin-left:8px"></span>missing <span class="dot" style="background:var(--warn);margin-left:8px"></span>damaged</p>
+  </section>
+
+  <section id="v-crew" class="view" hidden>
+    <div class="vh"><h2>Crew <small id="crewCount"></small></h2><button class="btn pri" id="addCrew">+ Add person</button></div>
+    <p class="note" id="crewNote" hidden></p>
+    <input type="search" id="cq" placeholder="Search crew" aria-label="Search crew">
+    <div class="roll" id="crewList"></div>
+    <label class="tog"><input type="checkbox" id="showLeft"><span>Show people who have left site</span></label>
+  </section>
+
+  <section id="v-site" class="view site" hidden>
+    <h2>Site conditions</h2>
+    <div id="siteForm"></div>
+  </section>
+
+  <section id="v-reports" class="view" hidden>
+    <h2>Reports</h2>
+    <div class="rgrid">
+    <div>
+    <div class="card">
+      <div class="rep-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6M9 9h2"/></svg><div><b>Daily report</b><small id="repDaySub"></small></div></div>
+      <p class="hint">Site details, landslide level, site controls, notes, site photos, then every person checked with their photo, PPE colours and status.</p>
+      <label class="fld"><span>Report date</span><input type="date" id="repDate"></label>
+      <div class="row2"><button class="btn pri" data-pdf="day">Download PDF</button><button class="btn ghost" data-copy>Copy summary</button></div>
+    </div>
+    <div class="card">
+      <div class="rep-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.7-6.3 7.5-6.3s6.7 2.3 7.5 6.3"/></svg><div><b>Person record</b><small>All daily checks for one person, by date</small></div></div>
+      <label class="fld"><span>Person</span><select id="repPerson"></select></label>
+      <div class="row2"><button class="btn pri" data-pdf="rec">Download PDF</button></div>
+    </div>
+    <div class="card">
+      <div class="rep-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg><div><b>Crew and PPE register</b><small>Everyone on site and the PPE colours issued</small></div></div>
+      <div class="row2"><button class="btn pri" data-pdf="reg">Download PDF</button></div>
+    </div>
+    <p class="status" id="pdfStatus" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <div class="rep-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 20h20L13.5 6l-3 5-2-2z"/><circle cx="18" cy="6.5" r="1.3"/></svg><div><b>Project details</b><small>Printed on every PDF</small></div></div>
+      <label class="fld"><span>Project</span><input data-cfg="project" placeholder="e.g. Road widening package 2"></label>
+      <label class="fld"><span>Site / location</span><input data-cfg="site" placeholder="e.g. Km 14 cut slope"></label>
+      <label class="fld"><span>Contractor / company</span><input data-cfg="company"></label>
+      <label class="fld"><span>HSE officer (you)</span><input data-cfg="inspector"></label>
+      <p class="hint" id="cfgSaved"></p>
+      <button class="btn ghost" id="cfgUnlock" hidden>Sign in to edit</button>
+    </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const TARGET='app',VERSION='1.1.0',PDF_LIB='vendor/jspdf.umd.min.js';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ymd=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const today=()=>ymd(new Date());
+const fDate=s=>{if(!s)return'';const d=new Date(s+'T12:00:00');return isNaN(d)?String(s):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const fTime=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''));
+const slug=s=>String(s||'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+const PIC={
+ helmet:'<path d="M4.6 15.2a7.4 7.4 0 0 1 14.8 0z"/><rect x="1.6" y="15.2" width="20.8" height="3" rx="1.2"/><path d="M10.7 7.9h2.6v7.3h-2.6z"/>',
+ vest:'<path d="M8.2 3 4.3 5.6v14.9h6.2v-8.2h3v8.2h6.2V5.6L15.8 3l-2.3 4.4h-3z"/><path d="M4.6 13.3h5.6v1.5H4.6zM13.8 13.3h5.6v1.5h-5.6zM4.6 16.7h5.6v1.5H4.6zM13.8 16.7h5.6v1.5h-5.6z" fill="#d6dde4" stroke="none"/>',
+ goggles:'<path d="M2.5 10.2C2.5 8.4 3.9 7 5.7 7h12.6c1.8 0 3.2 1.4 3.2 3.2v2.6c0 2-1.6 3.6-3.6 3.6-1.5 0-2.5-.8-3.1-2l-.6-1.3h-4.4l-.6 1.3c-.6 1.2-1.6 2-3.1 2-2 0-3.6-1.6-3.6-3.6z"/>',
+ shoes:'<path d="M3 5.5h6.4l1.1 4.6 6.6 2c2.4.7 4.2 1.9 4.2 4v1.6H3z"/><path d="M2.6 18.4h18.8v2.4H2.6z" fill="#2b3036"/>',
+ ear:'<rect x="4.2" y="4.6" width="5" height="10.4" rx="2.5" transform="rotate(-18 6.7 9.8)"/><rect x="14.8" y="4.6" width="5" height="10.4" rx="2.5" transform="rotate(18 17.3 9.8)"/><path d="M7.9 15.4c.7 3.3 2.3 4.8 4.1 4.8s3.4-1.5 4.1-4.8" fill="none"/>'
+};
+const PPE=[
+ {k:'helmet',name:'Safety helmet',short:'Helmet',colors:[['White','#f4f6f8'],['Yellow','#ffd100'],['Blue','#1f6fd1'],['Green','#22a45d'],['Red','#e0243b'],['Orange','#ff6a13']]},
+ {k:'vest',name:'Hi-vis coat',short:'Vis coat',size:1,colors:[['Orange','#ff6a13'],['Lime yellow','#d6f000'],['Red','#e0243b'],['Blue','#1f6fd1'],['Green','#22a45d']]},
+ {k:'goggles',name:'Safety goggles',short:'Goggles',colors:[['Clear','#d3ecf7'],['Smoke','#59646f'],['Amber','#ffaa00']]},
+ {k:'shoes',name:'Safety shoes',short:'Shoes',size:1,colors:[['Black','#1b1d20'],['Brown','#7a4a23'],['Grey','#8a9099'],['Tan','#c4a06a']]},
+ {k:'ear',name:'Earplugs',short:'Earplugs',colors:[['Orange','#ff6a13'],['Yellow','#ffd100'],['Blue','#1f6fd1'],['Green','#22a45d'],['Pink','#ff6fa8']]}
+];
+const ROLES=[['General labour','Yellow'],['Mason','Yellow'],['Steel fixer','Yellow'],['Carpenter','Yellow'],['Welder','Yellow'],['Electrician','Blue'],['Machine operator','Blue'],['Driver','Blue'],['Surveyor','Blue'],['Foreman / supervisor','White'],['Site engineer','White'],['HSE officer','Green'],['First aider / fire warden','Red'],['Visitor / trainee','Orange']];
+const LANDSLIDE=[
+ {k:'cracks',t:'New or widening cracks at the slope crest or on the ground',crit:1},
+ {k:'bulge',t:'Bulging, slumping or movement of the slope face',crit:1},
+ {k:'rockfall',t:'Rockfall or loose material falling',crit:1},
+ {k:'seep',t:'Water seepage or new springs on the slope face'},
+ {k:'toe',t:'Erosion or undercutting at the slope toe'},
+ {k:'tilt',t:'Tilting trees, poles, fences or walls'},
+ {k:'drain',t:'Blocked or overflowing drains'},
+ {k:'stream',t:'Muddy or suddenly rising streams or nullahs'},
+ {k:'sound',t:'Unusual cracking or rumbling sounds'}];
+const CONTROLS=[
+ {k:'tbt',t:'Toolbox talk held'},
+ {k:'barricade',t:'Excavations barricaded with warning signs'},
+ {k:'shoring',t:'Benching or shoring in place for deep cuts'},
+ {k:'spoil',t:'Spoil and materials kept back from edges'},
+ {k:'machinery',t:'Heavy machinery kept off unstable ground'},
+ {k:'watchman',t:'Slope watchman or spotter on duty'},
+ {k:'escape',t:'Escape route and assembly point clear'},
+ {k:'firstaid',t:'First-aid kit and emergency numbers on site'},
+ {k:'permit',t:'Permits to work in place (excavation, height, hot work)'},
+ {k:'welfare',t:'Drinking water and rest or shade area'}];
+const WEATHER=['Clear','Cloudy','Light rain','Heavy rain','Snow / ice'];
+const LEVELS={normal:{t:'Normal',d:'No warning signs seen. Work as planned and keep watching the slope.',c:'ok'},watch:{t:'Watch',d:'Restrict access near the slope, keep a slope watchman on duty and re-inspect after rain.',c:'warn'},stop:{t:'Stop work',d:'Stop work in the danger zone and move the crew to the assembly point until an engineer inspects.',c:'bad'}};
+const SKINS=[['auto','Automatic','Follows your phone or Claude',['#ffffff','#0b4f96','#0a1622']],['light','Light','White, blue band',['#ffffff','#0b4f96','#f2f5f8']],['dark','Dark','Deep night blue',['#0a1622','#0c3563','#112236']],['midnight','Midnight blue','Navy with cyan accents',['#06101f','#081734','#62ccff']],['sun','Sunlight','Highest contrast for bright sun',['#ffffff','#002f6c','#000000']],['hivis','Hi-vis','Charcoal and safety orange',['#121212','#1d1d1d','#ff7a1a']]];
+const BANDC={auto:'#0b4f96',light:'#0b4f96',dark:'#0c3563',midnight:'#081734',sun:'#002f6c',hivis:'#1d1d1d'};
+const suggest=d=>{d=d||{};const o=LANDSLIDE.filter(x=>d.slide&&d.slide[x.k]);if(o.some(x=>x.crit)||o.length>=3)return'stop';if(o.length||d.weather==='Heavy rain'||d.rain24)return'watch';return'normal'};
+const level=d=>{d=d||{};return LEVELS[d.levelOverride]?d.levelOverride:suggest(d)};
+const ICON={cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 8h3.2l2-2.6h6.6l2 2.6h3.2v11.5h-17z"/><circle cx="12" cy="13.4" r="3.7"/></svg>',
+ sign:'<svg viewBox="0 0 64 58" aria-hidden="true"><path d="M32 4 60 54H4z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><path d="M15 47h34L34 27l-6 8-4-3z" fill="currentColor"/><circle cx="41" cy="23" r="3" fill="currentColor"/><circle cx="46.5" cy="30" r="2.3" fill="currentColor"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+ unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>'};
+const colorOf=(k,n)=>{const it=PPE.find(p=>p.k===k);const c=it&&it.colors.find(c=>c[0]===n);return c?c[1]:'#7d8794'};
+const pic=(k,col)=>`<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><g fill="${col}" stroke="#fff" stroke-width=".8" stroke-linejoin="round">${PIC[k]}</g></svg>`;
+const issued=p=>PPE.filter(x=>p&&p.ppe&&p.ppe[x.k]&&p.ppe[x.k].on);
+const ST=['worn','missing','damaged'];
+function evalCheck(c){if(!c)return{state:'none',list:[]};const list=[];PPE.forEach(x=>{const v=c.status&&c.status[x.k];if(v==='missing'||v==='damaged')list.push(x.short+' '+v)});if(c.fit===false)list.push('not fit for work');return{state:list.length?'bad':'ok',list}}
+
+const S={db:null,local:null,assets:null,dl:null,desktop:null,where:'',mode:'loading',crew:[],checks:{},day:{},draft:{},dirty:false,cfg:{},cfgDirty:false,adminCfg:null,unlocked:false,lastAct:0,date:today(),filter:'all',q:'',cq:'',showLeft:false,open:new Set(['slide']),tab:'today',skin:ls.get('hse.skin')||'auto',installEvt:null};
+let CK=null,CR=null;
+
+/* ---------- device storage (installed app, or when Claude storage is unavailable) ---------- */
+function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('noidb'));const r=indexedDB.open('hse-site-check',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('docs');d.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
+function idbDo(idb,store,mode,fn){return new Promise((res,rej)=>{const tx=idb.transaction(store,mode);const r=fn(tx.objectStore(store));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('abort'))})}
+async function makeLocal(){
+ let idb=null;try{idb=await idbOpen()}catch(e){}
+ const store={},blobs={},subs=[];
+ if(idb){try{await new Promise((res,rej)=>{const tx=idb.transaction('docs');const c=tx.objectStore('docs').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){store[cur.key]=cur.value;cur.continue()}};tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){idb=null}}
+ const cp=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+ const meta={fromCache:false,hasPendingWrites:false};
+ const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>cp(store[p]),metadata:meta});
+ const inCol=(p,col)=>p.split('/').slice(0,-1).join('/')===col;
+ const qs=(col,f)=>{const docs=Object.keys(store).filter(p=>inCol(p,col)&&f.every(([k,op,v])=>op==='=='?store[p][k]===v:true)).sort().map(snap);return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:meta}};
+ const fire=l=>l.kind==='doc'?l.cb(snap(l.path)):l.cb(qs(l.path,l.f));
+ let nt;const notify=()=>{clearTimeout(nt);nt=setTimeout(()=>subs.slice().forEach(fire),0)};
+ const sub=l=>{subs.push(l);setTimeout(()=>fire(l),0);return()=>{const i=subs.indexOf(l);if(i>=0)subs.splice(i,1)}};
+ const persist=async(fn)=>{if(!idb)return;try{await idbDo(idb,'docs','readwrite',fn)}catch(e){throw{code:'quota_exceeded',message:String(e&&e.message||e)}}};
+ const docRef=p=>({id:p.split('/').pop(),path:p,get:async()=>snap(p),set:async d=>{const v=cp(d);await persist(s=>s.put(v,p));store[p]=v;notify()},update:async d=>{const v=Object.assign(cp(store[p])||{},cp(d));await persist(s=>s.put(v,p));store[p]=v;notify()},delete:async()=>{await persist(s=>s.delete(p));delete store[p];notify()},onSnapshot:cb=>sub({kind:'doc',path:p,cb}),collection:c=>colRef(p+'/'+c)});
+ const query=(col,f)=>({where:(k,op,v)=>query(col,[...f,[k,op,v]]),orderBy:()=>query(col,f),limit:()=>query(col,f),get:async()=>qs(col,f),onSnapshot:cb=>sub({kind:'q',path:col,f,cb})});
+ const colRef=col=>Object.assign(query(col,[]),{path:col,doc:id=>docRef(col+'/'+(id||uid())),add:async d=>{const r=docRef(col+'/'+uid());await r.set(d);return r}});
+ return{persistent:!!idb,db:{doc:docRef,collection:colRef},
+  putBlob:async(id,b)=>{if(idb){try{await idbDo(idb,'blobs','readwrite',s=>s.put(b,id))}catch(e){throw{code:'quota_exceeded'}}}else blobs[id]=b},
+  getBlob:async id=>idb?await idbDo(idb,'blobs','readonly',s=>s.get(id)):blobs[id],
+  delBlob:async id=>{if(idb)await idbDo(idb,'blobs','readwrite',s=>s.delete(id));else delete blobs[id]}};
+}
+const localDL={save:async({filename,data})=>{
+ const blob=data instanceof Blob?data:new Blob([data]);const N=window.HSENative;
+ if(N&&N.isNative){await N.saveFile(filename,blob);return{status:'saved'}}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return{status:'saved'};
+}};
+
+/* ---------- storage ---------- */
+let wq=Promise.resolve();
+function write(path,data,isDel){
+ const run=async()=>{const ref=S.db.doc(path);const op=()=>isDel?ref.delete():ref.set(data);try{await op()}catch(e){if(e&&e.code==='unavailable'){await sleep(500+Math.random()*700);return op()}throw e}};
+ const p=wq.then(run);wq=p.catch(()=>{});return p;
+}
+function errText(e){const c=e&&e.code;return c==='quota_exceeded'||c==='quota_or_state'?'Storage is full. Remove old photos or records, then try again.':c==='invalid_argument'||c==='not_granted'?"You don't have permission to change these records.":c==='revoked'?'Access to the records has ended.':c==='too_large'?'That photo is too large.':'Could not save. Check your connection and try again.'}
+let unChecks,unDay,loadTimer;
+function startDb(){
+ const db=S.db;
+ loadTimer=setTimeout(()=>{if(S.mode==='loading')banner('warn',"Can't reach your saved records yet. Check the internet; they will appear when the connection returns.")},10000);
+ db.collection('crew').onSnapshot(s=>{S.crew=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache&&S.mode==='loading'){clearTimeout(loadTimer);S.mode='db';banner()}renderLists()},dbErr);
+ db.doc('config/site').onSnapshot(s=>{if(!S.cfgDirty)S.cfg=s.exists?clone(s.data()):{};renderHeader();renderReports(false)},dbErr);
+ db.doc('config/admin').onSnapshot(s=>{const a=s.exists?s.data():null;S.adminCfg=a&&a.hash?clone(a):null;if(!S.adminCfg)S.unlocked=false;renderLock()},()=>{});
+ subDate();
+}
+function subDate(){
+ unChecks&&unChecks();unDay&&unDay();S.checks={};onDay({});
+ const d=S.date;
+ unChecks=S.db.collection('checks').where('date','==',d).onSnapshot(s=>{if(d!==S.date)return;S.checks={};s.docs.forEach(x=>{const v=x.data();S.checks[v.personId]={...v,id:x.id}});renderLists()},dbErr);
+ unDay=S.db.doc('days/'+d).onSnapshot(s=>{if(d!==S.date)return;onDay(s.exists?clone(s.data()):{})},dbErr);
+}
+function dbErr(e){clearTimeout(loadTimer);banner('bad',e&&e.code==='revoked'?'Access to the saved records has ended for this view.':"Saved records can't be loaded right now. Close and reopen the app to try again.")}
+function onDay(data){S.day=data||{};if(!S.dirty&&!siteFocused()){S.draft=clone(S.day);buildSite()}renderHeader();repSub()}
+const siteFocused=()=>{const a=document.activeElement;return!!(a&&a!==document.body&&$('#siteForm').contains(a))};
+
+/* ---------- photos ---------- */
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+function dataToBlob(d){const m=/^data:([^;]+);base64,(.*)$/.exec(d);if(!m)return null;const bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m[1]})}
+async function compress(file,max,q,stamp){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await loadImg(url);let w=img.naturalWidth,h=img.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+  if(stamp){const bh=Math.max(24,Math.round(Math.min(w,h)*.06));x.fillStyle='rgba(6,18,32,.74)';x.fillRect(0,h-bh,w,bh);x.fillStyle='#fff';x.font=`600 ${Math.round(bh*.5)}px Barlow,Arial,sans-serif`;x.textBaseline='middle';x.fillText(stamp,Math.round(bh*.4),h-bh/2,w-bh*.8)}
+  const blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',q));
+  return{blob,w,h};
+ }finally{URL.revokeObjectURL(url)}
+}
+const SRC={},PEND={},BLOB={};
+async function storePhoto(blob,w,h){
+ if(S.local){const id=uid(),ref='l:'+id;await S.local.putBlob(id,blob);BLOB[ref]=blob;SRC[ref]=URL.createObjectURL(blob);return{ref,w,h}}
+ if(S.assets){try{const r=await S.assets.upload(blob,{type:'image/jpeg'});return{ref:'a:'+r.id,w,h}}catch(e){}}
+ const sm=await compress(blob,760,.62);const d=await blobToData(sm.blob);const id=uid();await write('photos/'+id,{d});SRC['d:'+id]=d;return{ref:'d:'+id,w:sm.w,h:sm.h};
+}
+function photoSrc(ref){ref=String(ref||'');
+ if(ref.startsWith('a:')){const id=ref.slice(2);return/^[A-Za-z0-9_-]{6,80}$/.test(id)?'/_blob/'+id:''}
+ if(SRC[ref])return SRC[ref];
+ if(ref.startsWith('d:')||ref.startsWith('l:'))loadSrc(ref);
+ return'';
+}
+let relT;
+function loadSrc(ref){
+ if(PEND[ref])return PEND[ref];
+ PEND[ref]=(async()=>{try{let url='';const id=ref.slice(2);
+  if(ref.startsWith('l:')){const b=S.local&&await S.local.getBlob(id);if(b){BLOB[ref]=b;url=URL.createObjectURL(b)}}
+  else{const s=await S.db.doc('photos/'+id).get();const d=s.exists?String(s.data().d||''):'';if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))url=d}
+  if(url){SRC[ref]=url;$$('img[data-ref]').forEach(i=>{if(i.dataset.ref===ref)i.src=url});clearTimeout(relT);relT=setTimeout(()=>{renderToday();renderCrew()},80)}}catch(e){}})();
+ return PEND[ref];
+}
+async function delPhoto(ref){ref=String(ref||'');try{if(ref.startsWith('a:')&&S.assets)await S.assets.delete(ref.slice(2));else if(ref.startsWith('d:'))await write('photos/'+ref.slice(2),null,true);else if(ref.startsWith('l:')&&S.local){await S.local.delBlob(ref.slice(2));if(SRC[ref])URL.revokeObjectURL(SRC[ref]);delete SRC[ref];delete BLOB[ref]}}catch(e){}}
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const thumbSrc=(src,name,cls)=>`<span class="${cls||'thumb'}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span>${esc(initials(name))}</span>`}</span>`;
+const thumb=(ref,name,cls)=>thumbSrc(photoSrc(ref),name,cls);
+
+/* ---------- UI helpers ---------- */
+function banner(type,msg){const b=$('#banner');if(!msg){b.hidden=true;return}b.hidden=false;b.className='banner '+type;b.textContent=msg}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3400)}
+function setStatus(m){$('#pdfStatus').textContent=m;if(m&&S.tab!=='reports')toast(m)}
+function sheet(html,kind){const old=$('#sheet');if(old)old.remove();const w=document.createElement('div');w.className='sheet-wrap';w.id='sheet';w.dataset.kind=kind;w.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(w);document.body.classList.add('lock');w.addEventListener('click',e=>{if(e.target===w)closeSheet()})}
+function closeSheet(){const w=$('#sheet');if(w)w.remove();document.body.classList.remove('lock');if(CK&&CK.pend)URL.revokeObjectURL(CK.pend.url);if(CR&&CR.pend)URL.revokeObjectURL(CR.pend.url);CK=null;CR=null}
+function dlg(html,onClick){const w=document.createElement('div');w.className='sheet-wrap dlgw';w.innerHTML=html;document.body.appendChild(w);w.addEventListener('click',e=>{e.stopPropagation();onClick(e,w)});return w}
+function ask(msg,ok){return new Promise(res=>{const w=dlg(`<div class="dlg" role="alertdialog" aria-modal="true"><p>${esc(msg)}</p><div class="row2"><button class="btn ghost" data-a="0">Cancel</button><button class="btn danger" data-a="1">${esc(ok)}</button></div></div>`,(e,w)=>{const b=e.target.closest('[data-a]');if(!b&&e.target!==w)return;w.remove();res(!!b&&b.dataset.a==='1')});$('[data-a="1"]',w).focus()})}
+function showText(txt,title){dlg(`<div class="dlg"><p>${esc(title||'Copy this summary')}</p><textarea readonly>${esc(txt)}</textarea><div class="row2"><button class="btn pri" data-a="1">Done</button></div></div>`,(e,w)=>{if(e.target===w||e.target.closest('[data-a]'))w.remove()});const ta=$('.dlgw:last-child textarea');if(ta){ta.focus();ta.select()}}
+
+/* ---------- HSE officer account (admin) ---------- */
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function kdf(pw,salt){if(!(window.crypto&&crypto.subtle))throw new Error('crypto');const e=new TextEncoder();const k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+const rnd=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
+function recCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=crypto.getRandomValues(new Uint8Array(12));let s='';v.forEach((x,i)=>{s+=A[x%32];if(i===3||i===7)s+='-'});return s}
+const adminOn=()=>!!(S.adminCfg&&S.adminCfg.hash);
+const locked=()=>adminOn()&&!S.unlocked;
+const officer=()=>adminOn()?(S.adminCfg.name||'HSE officer'):'';
+const officerLine=()=>adminOn()?[S.adminCfg.name||'HSE officer',S.adminCfg.title||'HSE Officer',S.adminCfg.idno&&'ID '+S.adminCfg.idno].filter(Boolean).join(' · '):'';
+const checker=()=>(S.unlocked&&officer())||S.cfg.inspector||'';
+async function checkPw(pw){const a=S.adminCfg;if(!a)return'';if(await kdf(pw,a.salt)===a.hash)return'pw';const c=String(pw).toUpperCase().replace(/[^A-Z0-9]/g,'');if(a.rhash&&c.length===12&&await kdf(c,a.rsalt)===a.rhash)return'rec';return''}
+function formDlg({icon,title,msg,fields,ok,validate}){return new Promise(res=>{
+ const hasPw=fields.some(f=>f.type==='password');
+ const w=dlg(`<form class="dlg" novalidate><div class="ic">${icon||ICON.lock}</div><p><b>${esc(title)}</b></p>${msg?`<p class="hint">${esc(msg)}</p>`:''}${fields.map((f,i)=>`<label class="fld"><span>${esc(f.label)}</span><input type="${f.type==='password'?'password':'text'}" ${f.type==='password'?'data-pw':''} data-i="${i}" value="${esc(f.value||'')}" placeholder="${esc(f.ph||'')}" autocomplete="${f.ac||'off'}" autocapitalize="${f.type==='password'?'off':'words'}" spellcheck="false"></label>`).join('')}${hasPw?'<label class="tog inline" style="margin-top:10px"><input type="checkbox" data-show><span>Show password</span></label>':''}<p class="err" role="alert"></p><div class="row2"><button type="button" class="btn ghost" data-a="0">Cancel</button><button type="submit" class="btn pri" data-a="1">${esc(ok)}</button></div></form>`,(e,w)=>{if(e.target===w||e.target.closest('[data-a="0"]')){w.remove();res(null)}});
+ const ins=$$('input[data-i]',w),err=$('.err',w),btn=$('[data-a="1"]',w);setTimeout(()=>ins[0].focus(),30);
+ const sh=$('[data-show]',w);if(sh)sh.addEventListener('change',e=>ins.forEach(i=>{if(i.hasAttribute('data-pw'))i.type=e.target.checked?'text':'password'}));
+ $('form',w).addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;err.textContent='Checking…';
+  try{const m=await validate(ins.map(i=>i.value));if(m===true){w.remove();res(true);return}err.textContent=m||'Try again'}
+  catch(x){err.textContent=x&&x.message==='crypto'?'This browser can’t check passwords. Update it, or open the app in Chrome or Safari.':x&&x.code?errText(x):'Something went wrong. Try again.'}
+  btn.disabled=false});
+})}
+function infoDlg(title,msg){return new Promise(res=>{dlg(`<div class="dlg"><p><b>${esc(title)}</b></p><p class="hint">${esc(msg)}</p><div class="row2"><button class="btn pri" data-a="1">OK</button></div></div>`,(e,w)=>{if(e.target.closest('[data-a]')||e.target===w){w.remove();res()}})})}
+async function requireAdmin(){
+ if(!locked()){if(S.unlocked)S.lastAct=Date.now();return true}
+ let how='';
+ const ok=await formDlg({title:'HSE officer sign-in',msg:officerLine()+'. Only the HSE officer can change the crew and PPE issue, project details, or delete records. The recovery code also works here.',fields:[{label:'Password or recovery code',type:'password',ac:'current-password'}],ok:'Sign in',validate:async([pw])=>{if(!pw)return'Enter the password';how=await checkPw(pw);return how?true:'That password is not right'}});
+ if(!ok)return false;
+ S.unlocked=true;S.lastAct=Date.now();renderLock();toast('Signed in as '+officer());
+ if(how==='rec'){await infoDlg('Recovery code accepted','Set a new password for the HSE officer account now. You will get a new recovery code.');await newPassword()}
+ return true;
+}
+async function setupAccount(edit){
+ if(edit&&!await requireAdmin())return;
+ const a=edit?clone(S.adminCfg):{};let code='';const oldName=a.name||'';
+ const ok=await formDlg({icon:ICON.shield,title:edit?'Edit HSE officer account':'Create the HSE officer account',
+  msg:edit?'Change the officer’s details. Leave the password empty to keep it.':'The HSE officer is the admin. Only the officer can add, edit or delete crew, change PPE issue and project details, clear checks and make backups. Supervisors can still do daily checks and site notes.',
+  fields:[{label:'HSE officer name',value:a.name||S.cfg.inspector||'',ac:'name'},{label:'Designation',value:a.title||'HSE Officer'},{label:'Employee ID (optional)',value:a.idno||''},{label:edit?'New password (optional)':'Password (at least 6 characters)',type:'password',ac:'new-password'},{label:'Type the password again',type:'password',ac:'new-password'}],
+  ok:edit?'Save':'Create account',
+  validate:async([name,title,idno,p1,p2])=>{
+   name=name.trim();if(!name)return'Enter the officer’s name';
+   if(!edit||p1){if(p1.length<6)return'Use at least 6 characters for the password';if(p1!==p2)return'The two passwords are different'}
+   const rec=Object.assign(a,{name,title:title.trim()||'HSE Officer',idno:idno.trim(),updated:Date.now()});
+   if(!edit||p1){rec.salt=rnd(16);rec.hash=await kdf(p1,rec.salt)}
+   if(!edit){rec.rsalt=rnd(16);code=recCode();rec.rhash=await kdf(code.replace(/-/g,''),rec.rsalt);rec.created=Date.now()}
+   await write('config/admin',rec);S.adminCfg=rec;S.unlocked=true;S.lastAct=Date.now();return true}});
+ if(!ok)return;
+ if(!S.cfg.inspector||S.cfg.inspector===oldName){S.cfg.inspector=S.adminCfg.name;saveCfg();renderReports(true)}
+ renderLock();toast(edit?'Account saved':'Signed in as '+officer());if(code)await showCode(code);
+}
+async function newPassword(){
+ let code='';
+ const ok=await formDlg({icon:ICON.shield,title:'New password',msg:officerLine(),fields:[{label:'New password (at least 6 characters)',type:'password',ac:'new-password'},{label:'Type it again',type:'password',ac:'new-password'}],ok:'Save password',validate:async([p1,p2])=>{
+  if(p1.length<6)return'Use at least 6 characters';if(p1!==p2)return'The two passwords are different';
+  const rec=clone(S.adminCfg);rec.salt=rnd(16);rec.hash=await kdf(p1,rec.salt);rec.rsalt=rnd(16);code=recCode();rec.rhash=await kdf(code.replace(/-/g,''),rec.rsalt);rec.updated=Date.now();
+  await write('config/admin',rec);S.adminCfg=rec;return true}});
+ if(ok){renderLock();await showCode(code)}
+}
+function showCode(code){return new Promise(res=>{dlg(`<div class="dlg"><div class="ic">${ICON.shield}</div><p><b>Write down the recovery code</b></p><p class="hint">If the HSE officer forgets the password, this code signs in once so a new password can be set. Keep it somewhere safe, away from the phone.</p><div class="code-big">${esc(code)}</div><div class="row2"><button class="btn ghost" data-a="c">Copy</button><button class="btn pri" data-a="1">I have saved it</button></div></div>`,(e,w)=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='c'){(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Code copied'),()=>toast('Copy is blocked here. Write the code down.'));return}w.remove();res()})})}
+async function removePw(){if(!await requireAdmin())return;if(!await ask('Remove the HSE officer account? Anyone with the app will be able to change the crew and delete records.','Remove'))return;try{await write('config/admin',null,true);S.adminCfg=null;S.unlocked=false;renderLock();toast('HSE officer account removed')}catch(e){toast(errText(e))}}
+function lockNow(){S.unlocked=false;renderLock();toast('Signed out')}
+function renderLock(){
+ const b=$('#lockBtn');b.hidden=!adminOn();b.classList.toggle('on',S.unlocked);b.innerHTML=S.unlocked?ICON.unlock:ICON.lock;
+ const lab=S.unlocked?`Signed in as ${officer()}. Tap to sign out`:'HSE officer sign-in';b.setAttribute('aria-label',lab);b.title=lab;
+ const n=$('#crewNote');n.hidden=false;
+ if(!adminOn())n.innerHTML=ICON.shield+'<span>Anyone with this app can change the crew. Create the HSE officer account in Settings.</span>';
+ else if(locked())n.innerHTML=ICON.lock+'<span>Only the HSE officer can edit the crew. Tap a person to view; sign in to edit.</span>';
+ else n.innerHTML=ICON.unlock+`<span>Signed in as ${esc(officerLine())}.</span>`;
+ renderReports(false);renderCrew();
+ const sh=$('#sheet');if(sh&&sh.dataset.kind==='settings')drawSettings();
+}
+setInterval(()=>{if(S.unlocked&&Date.now()-S.lastAct>15*60e3){S.unlocked=false;renderLock();toast('Signed out after 15 minutes without activity')}},30000);
+
+/* ---------- permission pop-ups ---------- */
+function openPicker(id){
+ const input=$('#'+id);if(!input)return;
+ if(input.hasAttribute('capture')&&ls.get('hse.cam')!=='1'&&!S.camOk){camDlg(input);return}
+ input.click();
+}
+function camDlg(input){
+ const where=S.where==='claude'?'in this app’s storage in your Claude account':'on this device';
+ dlg(`<div class="dlg" role="alertdialog" aria-modal="true"><div class="ic">${ICON.cam}</div><p><b>Allow the camera?</b></p><p class="hint">HSE Site Check uses the camera only to photograph workers and site conditions for your HSE records. Photos are kept ${where}. Your phone will ask you to allow it next.</p><div class="row2"><button class="btn ghost" data-a="g">Use gallery</button><button class="btn pri" data-a="1">Continue</button></div></div>`,(e,w)=>{
+  const b=e.target.closest('[data-a]');if(!b&&e.target!==w)return;w.remove();if(!b)return;
+  if(b.dataset.a==='1'){S.camOk=true;ls.set('hse.cam','1');input.click()}else{const g=$('#'+input.id+'G');if(g)g.click()}
+ });
+}
+async function askPersist(){
+ if(!S.local||!S.local.persistent||ls.get('hse.persist')||!(navigator.storage&&navigator.storage.persist))return;
+ try{if(await navigator.storage.persisted()){ls.set('hse.persist','1');return}}catch(e){return}
+ ls.set('hse.persist','asked');
+ dlg(`<div class="dlg"><div class="ic">${ICON.box}</div><p><b>Keep records safe on this device?</b></p><p class="hint">Crew, photos and reports are saved on this device. Allow the app to protect them from automatic clean-up when storage runs low. Export a backup from Settings now and then as well.</p><div class="row2"><button class="btn ghost" data-a="0">Not now</button><button class="btn pri" data-a="1">Allow</button></div></div>`,async(e,w)=>{
+  const b=e.target.closest('[data-a]');if(!b&&e.target!==w)return;w.remove();
+  if(b&&b.dataset.a==='1'){try{const ok=await navigator.storage.persist();ls.set('hse.persist',ok?'1':'asked');toast(ok?'Storage protected':'Your browser kept its normal storage setting')}catch(x){}}
+ });
+}
+
+/* ---------- themes, settings, help ---------- */
+const MIT=`MIT License
+
+Copyright (c) 2026 Engr. Imaad Ullah Khan Yameen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
+const HELP=`<ol style="padding-left:20px;margin:0 0 10px"><li><b>Settings:</b> create the HSE officer account. The officer is the admin and the only one who can change the crew.</li><li><b>Crew:</b> add each person with the PPE you issued and its colour.</li><li><b>Today:</b> tap Start roll call. Take each person's photo, mark each PPE item Worn, Missing or Damaged, then Save &amp; next.</li><li><b>Site:</b> record weather, landslide warning signs, site controls, incidents, notes and site photos. Changes save by themselves.</li><li><b>Reports:</b> download the daily PDF, one person's record, or the crew and PPE register. Copy summary gives a text version for WhatsApp.</li></ol><p>The landslide level is a guide from what you tick. It does not replace an engineer's inspection or your project's HSE plan.</p>`;
+const PRIVACY=`<p>No accounts, adverts or tracking. The app sends nothing to the developer.</p><p><b>Camera:</b> used only when you tap Take photo or Add site photo. The app explains this first, then your phone asks for permission. You can always pick from the gallery instead.</p><p><b>Storage:</b> records and photos stay in this app's storage: your Claude account for the web version, this device for the installed app.</p><p><b>Files:</b> PDFs and backups are saved only when you tap Download or Export.</p><p>Photos show faces and names. Tell your crew why photos are taken and keep PDFs where only authorised people can see them.</p>`;
+function applySkin(k){const r=document.documentElement;if(!k||k==='auto')r.removeAttribute('data-skin');else r.setAttribute('data-skin',k);S.skin=k||'auto';ls.set('hse.skin',S.skin);const m=$('meta[name=theme-color]');if(m)m.content=BANDC[S.skin]||BANDC.auto}
+function openSettings(){sheet('<div class="sh-head"><div class="ttl"><b>Settings</b><small>Themes, HSE officer account, backup and help</small></div><button class="x" data-close aria-label="Close">×</button></div><div class="sh-body acc" id="setBody"></div>','settings');drawSettings()}
+async function drawSettings(){
+ const b=$('#setBody');if(!b)return;const op=k=>S.open.has('s_'+k)?'open':'';const nat=!!(window.HSENative&&window.HSENative.isNative);
+ const where=S.where==='claude'?'in this app’s storage in your Claude account. People you share the app with as editors see the same records.':S.where==='device'?'on this device only. Export a backup now and then.':S.where==='memory'?'nowhere: this browser blocks storage, so records last until you close the app.':'connecting…';
+ b.innerHTML=`<h3 style="margin-top:0">Theme</h3><div class="skins" role="group" aria-label="Theme">${SKINS.map(([k,n,d,c])=>`<button class="skin" data-skin-set="${k}" aria-pressed="${S.skin===k}"><i>${c.map(x=>`<u style="background:${x}"></u>`).join('')}</i><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ <h3>HSE officer account</h3>
+ ${adminOn()?`<dl class="kv"><dt>Officer</dt><dd>${esc(officer())}</dd><dt>Designation</dt><dd>${esc(S.adminCfg.title||'HSE Officer')}</dd>${S.adminCfg.idno?`<dt>Employee ID</dt><dd>${esc(S.adminCfg.idno)}</dd>`:''}<dt>Status</dt><dd>${S.unlocked?'Signed in. Signs out by itself after 15 minutes without activity.':'Signed out'}</dd></dl>`:''}
+ <p class="hint">${adminOn()?'':'No account yet, so anyone with this app can change the crew and delete records. '}The HSE officer is the admin: only they can add, edit or delete crew, change PPE issue and project details, clear checks and make backups. Daily checks and site notes stay open for supervisors.</p>
+ <div class="row2">${adminOn()?(S.unlocked?'<button class="btn ghost" data-set="change">Edit account</button><button class="btn ghost" data-set="lock">Sign out</button><button class="btn ghost bad" data-set="remove">Remove account</button>':'<button class="btn pri" data-set="unlock">Sign in</button>'):'<button class="btn pri" data-set="setpw">Create HSE officer account</button>'}</div>
+ <h3>Records and backup</h3>
+ <p class="hint" style="margin-top:0">Records are kept ${where} A backup file holds everything, photos included, so you can move to a new phone.</p>
+ <div class="row2"><button class="btn ghost" data-set="export">Export backup</button><button class="btn ghost" data-set="import">Import backup</button></div><input type="file" id="impFile" accept=".json,application/json" hidden>
+ <div id="installBox"></div>
+ <h3>Help, privacy and licences</h3>
+ <details data-sec="s_help" ${op('help')}><summary>How to use</summary><div class="sec">${HELP}</div></details>
+ <details data-sec="s_priv" ${op('priv')}><summary>Privacy and permissions</summary><div class="sec">${PRIVACY}</div></details>
+ <details data-sec="s_lic" ${op('lic')}><summary>Licence</summary><div class="sec"><p>HSE Site Check is free software under the MIT Licence. You may use, copy, change, publish and sell it, including through app stores, as long as this notice stays with it.</p><pre class="lic">${esc(MIT)}</pre></div></details>
+ <details data-sec="s_3p" ${op('3p')}><summary>Third-party notices</summary><div class="sec"><p>Built with these open-source parts. Their licences allow free use, including commercial and app-store distribution.</p><dl class="kv"><dt>jsPDF 2.5.1</dt><dd>MIT Licence. Copyright (c) 2010-2021 James Hall, (c) 2015-2021 yWorks GmbH.</dd><dt>Barlow fonts</dt><dd>SIL Open Font Licence 1.1. Copyright 2017 The Barlow Project Authors.</dd><dt>Capacitor</dt><dd>MIT Licence, installed app only. Copyright (c) 2017-present Drifty Co.</dd></dl></div></details>
+ <p class="hint">Version ${VERSION} · ${TARGET==='app'?(nat?'installed app':'web app'):'Claude artifact'}</p>`;
+ let h='';
+ if(S.desktop&&S.desktop.install){try{if(await S.desktop.install.state()==='available')h+='<button class="btn ghost" data-set="desk">Install on this computer</button>'}catch(e){}}
+ if(S.installEvt)h+='<button class="btn ghost" data-set="pwa">Install the app on this device</button>';
+ if(TARGET==='app'&&!nat&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)h+='<p class="hint">To install on iPhone or iPad, tap Share, then Add to Home Screen.</p>';
+ const ib=$('#installBox');if(h&&ib)ib.innerHTML='<h3>Install</h3><div class="row2">'+h+'</div>';
+}
+async function settingsAction(a){
+ if(a==='setpw'||a==='change'){await setupAccount(a==='change');drawSettings();return}
+ if(a==='unlock'){await requireAdmin();drawSettings();return}
+ if(a==='lock'){lockNow();return}
+ if(a==='remove'){await removePw();drawSettings();return}
+ if(a==='export'){exportBackup();return}
+ if(a==='import'){if(locked()){if(await requireAdmin())toast('Signed in. Tap Import backup again.');drawSettings();return}$('#impFile').click();return}
+ if(a==='desk'){try{await S.desktop.install.request()}catch(e){toast('Install was not completed.')}return}
+ if(a==='pwa'&&S.installEvt){const ev=S.installEvt;S.installEvt=null;try{ev.prompt();await ev.userChoice}catch(e){}drawSettings()}
+}
+
+/* ---------- routing ---------- */
+const TABS=['today','crew','site','reports'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'today';if(S.tab==='site'&&t!=='site'&&S.dirty)saveDay();S.tab=t;$$('.view').forEach(v=>v.hidden=v.id!=='v-'+t);$$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));window.scrollTo(0,0)}
+async function setDate(d){if(!d||d===S.date)return;if(S.dirty)await saveDay();S.date=d;$('#date').value=d;$('#repDate').value=d;S.dirty=false;subDate();renderLists()}
+
+/* ---------- render ---------- */
+function renderLists(){renderToday();renderCrew();renderRepSelect();repSub();renderHeader()}
+function renderHeader(){$('#siteName').textContent=[S.cfg.project,S.cfg.site].filter(Boolean).join(' · ')||'Construction and landslide safety';const L=LEVELS[level(S.draft)];const el=$('#lvlChip');el.className='lvl '+L.c;$('b',el).textContent=L.t}
+const crewToday=()=>S.crew.filter(p=>!p.left||S.checks[p.id]).sort(byName);
+const emptyCard=()=>`<div class="card empty"><h3 style="margin-top:0">Start with your crew</h3><ol><li>Add each person and the PPE you issued, with its colour.</li><li>On site, open Today, tap a person and take their photo.</li><li>Download the daily PDF from Reports.</li></ol><button class="btn pri" data-add>+ Add first person</button></div>`;
+function rowHTML(p){
+ const c=S.checks[p.id],e=evalCheck(c);
+ const pics=issued(p).map(x=>{const a=p.ppe[x.k];const v=c&&c.status?c.status[x.k]:'';const st=ST.includes(v)?v:'none';return`<span class="mini s-${st}" title="${esc(x.short+': '+(a.color||''))}">${pic(x.k,colorOf(x.k,a.color))}</span>`}).join('');
+ const st=e.state==='none'?'<span class="st st-none">To check</span>':e.state==='ok'?'<span class="st st-ok">Compliant</span>':`<span class="st st-bad">${e.list.length} issue${e.list.length>1?'s':''}</span>`;
+ return`<button class="row" data-check="${esc(p.id)}">${thumb((c&&c.photo)||p.photo,p.name)}<span class="who"><b>${esc(p.name)}</b><small>${esc([p.role,c?'checked '+fTime(c.time):''].filter(Boolean).join(' · '))}</small></span>${st}<span class="pics">${pics}</span></button>`;
+}
+function renderToday(){
+ const has=S.crew.length>0;$('#v-today').classList.toggle('nocrew',!has);$('#todaySum').hidden=!has;$('#todayTools').hidden=!has;$('#keyline').hidden=!has;
+ if(!has){$('#roll').innerHTML=emptyCard();return}
+ const list=crewToday();let ok=0,bad=0;list.forEach(p=>{const s=evalCheck(S.checks[p.id]).state;if(s==='ok')ok++;else if(s==='bad')bad++});
+ const n=list.length,done=ok+bad,todo=n-done;
+ $('#sumBig').textContent=`${done} of ${n}`;$('#sumSub').textContent=S.date===today()?'people checked today':'people checked on '+fDate(S.date);
+ $('#mOk').style.width=(n?ok/n*100:0)+'%';$('#mBad').style.width=(n?bad/n*100:0)+'%';
+ $('#legend').innerHTML=`<span><span class="dot" style="background:var(--ok)"></span><b>${ok}</b> compliant</span><span><span class="dot" style="background:var(--bad)"></span><b>${bad}</b> with issues</span><span><span class="dot" style="background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)"></span><b>${todo}</b> to check</span>`;
+ const nb=$('#nextBtn'),next=list.find(p=>!S.checks[p.id]);nb.disabled=!next;nb.textContent=!next?'All checked':done?'Check next':'Start roll call';
+ const q=S.q.trim().toLowerCase();
+ const rows=list.filter(p=>{const s=evalCheck(S.checks[p.id]).state;if(S.filter==='todo'&&s!=='none')return false;if(S.filter==='bad'&&s!=='bad')return false;return!q||[p.name,p.role,p.idno,p.company].join(' ').toLowerCase().includes(q)});
+ $('#roll').innerHTML=rows.length?rows.map(rowHTML).join(''):`<p class="muted">${S.filter==='bad'?'No PPE issues.':S.filter==='todo'?'Everyone is checked.':'No one matches.'}</p>`;
+}
+function renderCrew(){
+ const box=$('#crewList'),all=S.crew.slice().sort(byName),q=S.cq.trim().toLowerCase();
+ $('#crewCount').textContent=all.length?`${all.filter(p=>!p.left).length} on site`:'';
+ if(!all.length){box.innerHTML=emptyCard();return}
+ const rows=all.filter(p=>(S.showLeft||!p.left)&&(!q||[p.name,p.role,p.idno,p.company].join(' ').toLowerCase().includes(q)));
+ box.innerHTML=rows.length?rows.map(p=>`<button class="row" data-edit="${esc(p.id)}">${thumb(p.photo,p.name)}<span class="who"><b>${esc(p.name)}</b><small>${esc([p.role,p.idno,p.left?'left site':''].filter(Boolean).join(' · '))}</small></span><span class="st st-none">${locked()?'View':'Edit'}</span><span class="pics">${issued(p).map(x=>`<span class="mini" title="${esc(x.short+': '+(p.ppe[x.k].color||''))}">${pic(x.k,colorOf(x.k,p.ppe[x.k].color))}</span>`).join('')||'<small>No PPE issued</small>'}</span></button>`).join(''):'<p class="muted">No one matches.</p>';
+}
+
+/* ---------- check sheet ---------- */
+function ppeRow(x,a,v){return`<div class="ppe" data-k="${x.k}"><span class="tile">${pic(x.k,colorOf(x.k,a.color))}</span><span class="lbl"><b>${x.name}</b><small>${esc([a.color,a.size?'size '+a.size:'',a.date?'issued '+fDate(a.date):''].filter(Boolean).join(' · '))}</small></span><div class="seg">${ST.map(s=>`<button data-st="${s}" aria-pressed="${v===s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div></div>`}
+function openCheck(pid){
+ const p=S.crew.find(x=>x.id===pid);if(!p)return;const c=S.checks[pid];
+ CK={p,d:c?clone(c):{status:{},fit:true,action:'',remark:''},pend:null,existed:!!c};CK.d.status=CK.d.status||{};
+ const d=CK.d,items=issued(p),src=photoSrc(d.photo);
+ sheet(`<div class="sh-head"><div class="ttl"><b>${esc(p.name)}</b><small>${esc([p.role,p.idno&&'ID '+p.idno,fDate(S.date)].filter(Boolean).join(' · '))}</small></div><button class="x" data-close aria-label="Close">×</button></div>
+ <div class="sh-body">
+  <div class="shot">${src||d.photo?`<img data-ref="${esc(d.photo)}" src="${esc(src)}" alt="Photo of ${esc(p.name)}">`:`<div class="shot-empty">${ICON.cam}<span>Photo of ${esc(p.name)} wearing their PPE</span></div>`}</div>
+  <div class="row2"><button class="btn hv" data-pick="ckCam">${ICON.cam}<span data-shotlbl>${d.photo?'Retake photo':'Take photo'}</span></button><button class="btn ghost" data-pick="ckCamG">From gallery</button></div>
+  <input type="file" id="ckCam" accept="image/*" capture="environment" data-shot hidden><input type="file" id="ckCamG" accept="image/*" data-shot hidden>
+  <div class="h3row"><h3>PPE today</h3>${items.length?'<button class="link" data-allworn>Mark all worn</button>':''}</div>
+  ${items.length?items.map(x=>ppeRow(x,p.ppe[x.k],d.status[x.k])).join(''):'<p class="muted">No PPE issued to this person yet. Use Edit person below to assign PPE.</p>'}
+  <h3>Fit for work</h3>
+  <div class="seg" data-fit><button data-v="1" aria-pressed="${d.fit!==false}">Fit</button><button data-v="0" aria-pressed="${d.fit===false}">Not fit</button></div>
+  <p class="hint">Not fit: unwell, very tired, under the influence, or not inducted for today's task.</p>
+  <div id="ckIssue" class="hide"><label class="fld"><span>Action taken</span><select data-action>${['','Replaced on site','Sent to collect PPE','Stopped from work','Warning issued','Other'].map(a=>`<option value="${esc(a)}" ${a===d.action?'selected':''}>${a||'Choose…'}</option>`).join('')}</select></label></div>
+  <label class="fld"><span>Remark</span><textarea rows="2" data-remark placeholder="Optional">${esc(d.remark)}</textarea></label>
+  <div class="row2 sep"><button class="btn ghost" data-editp="${esc(p.id)}">${locked()?'View person':'Edit person and PPE'}</button>${CK.existed?'<button class="btn ghost bad" data-clearck>Clear this check</button>':''}</div>
+ </div>
+ <div class="sh-foot"><button class="btn ghost" data-close>Cancel</button><button class="btn pri" data-saveck="0">Save</button><button class="btn pri" data-saveck="1">Save &amp; next</button></div>`,'check');
+ ckIssue();
+}
+function ckIssue(){if(!CK)return;const d=CK.d;const any=issued(CK.p).some(x=>d.status[x.k]==='missing'||d.status[x.k]==='damaged')||d.fit===false;$('#ckIssue').classList.toggle('hide',!any)}
+async function onShot(t){
+ const f=t.files&&t.files[0];t.value='';if(!f||!CK)return;const box=$('.shot');box.classList.add('busy');
+ try{const ck=CK,now=Date.now();const r=await compress(f,1100,.72,`${ck.p.name} · ${fDate(today())} ${fTime(now)}${S.cfg.site?' · '+S.cfg.site:''}`);if(CK!==ck)return;if(ck.pend)URL.revokeObjectURL(ck.pend.url);ck.pend={...r,url:URL.createObjectURL(r.blob)};box.innerHTML=`<img src="${ck.pend.url}" alt="New photo">`;$('[data-shotlbl]').textContent='Retake photo'}
+ catch(e){toast("That photo couldn't be read. Try again.")}
+ box.classList.remove('busy');
+}
+async function saveCheck(next){
+ const ck=CK,{p,d}=ck,items=issued(p);const miss=items.filter(x=>!ST.includes(d.status[x.k]));
+ if(miss.length){toast('Choose Worn, Missing or Damaged for: '+miss.map(x=>x.short).join(', '));return}
+ const btns=$$('[data-saveck]');btns.forEach(b=>b.disabled=true);btns[0].textContent='Saving…';
+ const old=d.photo;
+ try{
+  if(ck.pend){const r=await storePhoto(ck.pend.blob,ck.pend.w,ck.pend.h);d.photo=r.ref;d.pw=r.w;d.ph=r.h}
+  const assigned={},status={};items.forEach(x=>{assigned[x.k]=p.ppe[x.k].color||'';status[x.k]=d.status[x.k]});
+  const id=S.date+'_'+p.id,fit=d.fit!==false;
+  const rec={date:S.date,personId:p.id,name:p.name||'',role:p.role||'',idno:p.idno||'',company:p.company||'',assigned,status,fit,action:(evalCheck({status,fit}).state==='bad'?d.action:'')||'',remark:d.remark||'',photo:d.photo||'',pw:d.pw||0,ph:d.ph||0,time:Date.now(),by:checker()};
+  await write('checks/'+id,rec);
+  S.checks[p.id]={...rec,id};
+  if(ck.pend&&old&&old!==d.photo)delPhoto(old);
+  closeSheet();renderLists();toast('Saved '+p.name);
+  if(next){const n=crewToday().find(x=>!S.checks[x.id]);if(n)openCheck(n.id);else toast('Everyone is checked')}
+ }catch(e){toast(errText(e));btns.forEach(b=>b.disabled=false);btns[0].textContent='Save'}
+}
+async function clearCheck(){
+ const ck=CK,p=ck.p;if(!await requireAdmin())return;if(!await ask(`Clear the check for ${p.name} on ${fDate(S.date)}, including its photo?`,'Clear'))return;
+ try{await write('checks/'+S.date+'_'+p.id,null,true);if(ck.d.photo)delPhoto(ck.d.photo);delete S.checks[p.id];closeSheet();renderLists();toast('Check cleared')}catch(e){toast(errText(e))}
+}
+
+/* ---------- crew sheet ---------- */
+function defPPE(role){const r=ROLES.find(x=>x[0]===role),t=today();return{helmet:{on:true,color:r?r[1]:'Yellow',date:t},vest:{on:true,color:'Orange',size:'',date:t},goggles:{on:true,color:'Clear',date:t},shoes:{on:true,color:'Black',size:'',date:t},ear:{on:true,color:'Orange',date:t}}}
+function ppeBlock(x,a){return`<div class="ppeblk ${a.on?'':'off'}" data-k="${x.k}"><div class="ppehead"><span class="tile">${pic(x.k,colorOf(x.k,a.color))}</span><b class="grow">${x.name}</b><label class="tog inline"><input type="checkbox" data-on="${x.k}" ${a.on?'checked':''}><span>Issued</span></label></div>
+ <div class="ppebody"><div class="sw" role="group" aria-label="${x.name} colour">${x.colors.map(([n,h])=>`<button type="button" data-col="${x.k}" data-v="${esc(n)}" aria-pressed="${a.color===n}"><i style="background:${h}"></i>${esc(n)}</button>`).join('')}</div>
+ <div class="grid2">${x.size?`<label class="fld"><span>Size</span><input data-ps="${x.k}" data-p="size" value="${esc(a.size)}" placeholder="${x.k==='shoes'?'e.g. 42':'e.g. L'}"></label>`:''}<label class="fld"><span>Issue date</span><input type="date" data-ps="${x.k}" data-p="date" value="${esc(a.date)}"></label></div></div></div>`}
+async function addPerson(){if(await requireAdmin())openCrew()}
+function editPerson(id){openCrew(id,locked())}
+function openCrew(id,ro){
+ const p=id?S.crew.find(x=>x.id===id):null;if(id&&!p)return;
+ const d=p?clone(p):{name:'',role:'',idno:'',company:S.cfg.company||'',phone:'',emerg:'',blood:'',induct:today()};delete d.id;
+ const base=defPPE(d.role);d.ppe=Object.assign(base,d.ppe||{});if(p)PPE.forEach(x=>{if(!(p.ppe||{})[x.k])d.ppe[x.k].on=false});
+ CR={id:p?p.id:uid(),d,isNew:!p,pend:null,helmetTouched:!!p,ro:!!ro};
+ const roles=ROLES.map(r=>r[0]),other=!!d.role&&!roles.includes(d.role);
+ sheet(`<div class="sh-head"><div class="ttl"><b>${CR.isNew?'Add person':esc(d.name)}</b><small>${ro?'View only. HSE officer sign-in needed to edit.':CR.isNew?'Details and PPE issued':'Edit details and PPE issued'}</small></div><button class="x" data-close aria-label="Close">×</button></div>
+ <div class="sh-body"><fieldset ${ro?'disabled':''}>
+  <div class="refrow" id="refrow">${thumb(d.photo,d.name,'thumb lg')}<button class="btn ghost" data-pick="refCam">${ICON.cam}<span>${d.photo?'Change ID photo':'ID photo'}</span></button><button class="btn ghost" data-pick="refCamG">Gallery</button></div>
+  <input type="file" id="refCam" accept="image/*" capture="environment" data-refshot hidden><input type="file" id="refCamG" accept="image/*" data-refshot hidden>
+  <label class="fld"><span>Full name *</span><input data-cf="name" value="${esc(d.name)}" autocomplete="off"></label>
+  <p class="hint">Type names in English letters so they print on the PDF.</p>
+  <div class="grid2">
+   <label class="fld"><span>Trade / role</span><select data-cf="role">${['',...roles].map(r=>`<option value="${esc(r)}" ${!other&&r===d.role?'selected':''}>${esc(r||'Choose…')}</option>`).join('')}<option value="__other" ${other?'selected':''}>Other…</option></select></label>
+   <label class="fld ${other?'':'hide'}" id="roleOther"><span>Other role</span><input data-cf="roleOther" value="${other?esc(d.role):''}"></label>
+   <label class="fld"><span>ID / card no.</span><input data-cf="idno" value="${esc(d.idno)}"></label>
+   <label class="fld"><span>Contractor / company</span><input data-cf="company" value="${esc(d.company)}"></label>
+   <label class="fld"><span>Phone</span><input data-cf="phone" type="tel" value="${esc(d.phone)}"></label>
+   <label class="fld"><span>Emergency contact</span><input data-cf="emerg" value="${esc(d.emerg)}" placeholder="Name and phone"></label>
+   <label class="fld"><span>Blood group</span><select data-cf="blood">${['','A+','A-','B+','B-','AB+','AB-','O+','O-'].map(b=>`<option value="${b}" ${b===d.blood?'selected':''}>${b||'Unknown'}</option>`).join('')}</select></label>
+   <label class="fld"><span>HSE induction date</span><input type="date" data-cf="induct" value="${esc(d.induct)}"></label>
+  </div>
+  <h3>PPE issued</h3>
+  ${PPE.map(x=>ppeBlock(x,d.ppe[x.k])).join('')}
+ </fieldset>
+  <details class="code"><summary>Common helmet colour code</summary><p class="hint">White: engineers and managers. Yellow: general workers. Blue: electricians, operators and technicians. Green: HSE officers. Red: fire wardens and first aiders. Orange: visitors and trainees. Follow your project's HSE plan where it differs.</p></details>
+  ${CR.isNew?'':`<div class="row2 sep"><button class="btn ghost" data-recpdf="${esc(CR.id)}">Record PDF</button>${ro?'':`<button class="btn ghost" data-left>${d.left?'Back on site':'Mark as left site'}</button><button class="btn ghost bad" data-delcrew>Delete</button>`}</div>`}
+ </div>
+ <div class="sh-foot">${ro?'<button class="btn ghost" data-close>Close</button><button class="btn pri" data-unlockedit>Sign in to edit</button>':'<button class="btn ghost" data-close>Cancel</button><button class="btn pri" data-savecrew>Save</button>'}</div>`,'crew');
+}
+function refreshBlock(k){const blk=$(`.ppeblk[data-k="${k}"]`);if(!blk||!CR)return;const a=CR.d.ppe[k];$$('[data-col]',blk).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===a.color));$('.tile',blk).innerHTML=pic(k,colorOf(k,a.color))}
+function crewField(t){
+ const k=t.dataset.cf,d=CR.d;
+ if(k==='role'){const other=t.value==='__other';$('#roleOther').classList.toggle('hide',!other);d.role=other?$('[data-cf=roleOther]').value:t.value;
+  if(!other&&!CR.helmetTouched){const r=ROLES.find(x=>x[0]===t.value);if(r){d.ppe.helmet.color=r[1];refreshBlock('helmet')}}return}
+ if(k==='roleOther'){d.role=t.value;return}
+ d[k]=t.value;
+}
+async function onRefShot(t){
+ const f=t.files&&t.files[0];t.value='';if(!f||!CR)return;
+ try{const cr=CR;const r=await compress(f,900,.74,'');if(CR!==cr)return;if(cr.pend)URL.revokeObjectURL(cr.pend.url);cr.pend={...r,url:URL.createObjectURL(r.blob)};const th=$('#refrow .thumb');th.outerHTML=thumbSrc(cr.pend.url,cr.d.name,'thumb lg')}catch(e){toast("That photo couldn't be read. Try again.")}
+}
+async function saveCrew(){
+ const cr=CR,d=cr.d;d.name=String(d.name||'').trim();
+ if(!d.name){toast('Enter the person’s name');const n=$('[data-cf=name]');n&&n.focus();return}
+ if(!await requireAdmin())return;
+ const btn=$('[data-savecrew]');if(btn){btn.disabled=true;btn.textContent='Saving…'}const old=d.photo;
+ try{
+  if(cr.pend){const r=await storePhoto(cr.pend.blob,cr.pend.w,cr.pend.h);d.photo=r.ref}
+  d.updated=Date.now();if(cr.isNew)d.created=Date.now();
+  const rec=clone(d);await write('crew/'+cr.id,rec);
+  S.crew=S.crew.filter(x=>x.id!==cr.id).concat({...rec,id:cr.id});
+  if(cr.pend&&old&&old!==d.photo)delPhoto(old);
+  closeSheet();renderLists();toast(cr.isNew?'Added '+d.name:d.left?d.name+' marked as left site':'Saved '+d.name);
+  if(cr.isNew)setTimeout(askPersist,600);
+ }catch(e){toast(errText(e));if(btn){btn.disabled=false;btn.textContent='Save'}}
+}
+async function delCrew(){
+ const cr=CR;if(!await requireAdmin())return;if(!await ask(`Delete ${cr.d.name||'this person'} from the crew list? Their past daily checks stay in the records.`,'Delete'))return;
+ try{await write('crew/'+cr.id,null,true);S.crew=S.crew.filter(x=>x.id!==cr.id);if(cr.d.photo)delPhoto(cr.d.photo);closeSheet();renderLists();toast('Deleted')}catch(e){toast(errText(e))}
+}
+
+/* ---------- site conditions ---------- */
+function buildSite(){
+ const d=S.draft||(S.draft={}),box=$('#siteForm');if(!box)return;
+ const ph=d.photos||[],op=k=>S.open.has(k)?'open':'';
+ box.innerHTML=`<div class="lvlpanel" id="lvlPanel"></div>
+ <details data-sec="wx" ${op('wx')}><summary>Weather<small id="sumWx"></small></summary><div class="sec">
+  <div class="chips" data-wx style="margin-bottom:8px">${WEATHER.map(w=>`<button data-v="${w}" aria-pressed="${d.weather===w}">${w}</button>`).join('')}</div>
+  <label class="tog"><input type="checkbox" data-sf="rain24" ${d.rain24?'checked':''}><span>Rain in the last 24 hours</span></label></div></details>
+ <details data-sec="slide" ${op('slide')}><summary>Landslide warning signs<small id="sumSlide"></small></summary><div class="sec">
+  <p class="hint" style="margin:0 0 6px">Walk the slope above and below the work area. Tick only what you see today.</p>
+  ${LANDSLIDE.map(x=>`<label class="tog"><input type="checkbox" data-slide="${x.k}" ${d.slide&&d.slide[x.k]?'checked':''}><span>${x.t}${x.crit?'<em class="crit">critical</em>':''}</span></label>`).join('')}
+  <label class="fld"><span>Landslide level</span><select data-sf="levelOverride"><option value="">Use suggested level</option>${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${d.levelOverride===k?'selected':''}>Set to ${v.t}</option>`).join('')}</select></label>
+  <p class="hint">The suggested level is a guide. Your inspection and the project's HSE plan decide.</p></div></details>
+ <details data-sec="ctl" ${op('ctl')}><summary>Site controls<small id="sumCtl"></small></summary><div class="sec">
+  ${CONTROLS.map(x=>`<div class="ctl"><span>${x.t}</span><div class="seg" data-ctl="${x.k}">${['yes','no','na'].map(v=>`<button data-v="${v}" aria-pressed="${(d.controls||{})[x.k]===v}">${v==='na'?'N/A':v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>${x.k==='tbt'?`<label class="fld" style="margin:0 0 10px"><span>Toolbox talk topic</span><input data-sf="tbtTopic" value="${esc(d.tbtTopic)}" placeholder="e.g. Working near unstable slopes"></label>`:''}`).join('')}
+ </div></details>
+ <details data-sec="notes" ${op('notes')}><summary>Incidents and notes<small id="sumNotes"></small></summary><div class="sec">
+  <label class="fld" style="margin-top:0"><span>Incidents and near misses</span><textarea rows="3" data-sf="incidents" placeholder="What happened, where, who, action taken">${esc(d.incidents)}</textarea></label>
+  <label class="fld"><span>Daily notes</span><textarea rows="4" data-sf="notes" placeholder="Work done, hazards found, instructions given, visitors">${esc(d.notes)}</textarea></label></div></details>
+ <details data-sec="ph" ${op('ph')}><summary>Site photos<small id="sumPh"></small></summary><div class="sec">
+  ${ph.length?`<div class="gal">${ph.map((x,i)=>`<figure><img data-ref="${esc(x.ref)}" src="${esc(photoSrc(x.ref))}" alt="Site photo ${i+1}"><input data-cap="${i}" value="${esc(x.cap)}" placeholder="Caption, e.g. crack at crest" aria-label="Caption"><button class="link bad" data-rmphoto="${i}">Remove</button></figure>`).join('')}</div>`:'<p class="hint" style="margin:0 0 10px">Photograph cracks, seepage, rockfall or anything you report.</p>'}
+  ${ph.length<8?`<div class="row2"><button class="btn hv" data-pick="sitePh">${ICON.cam}<span>Add site photo</span></button><button class="btn ghost" data-pick="sitePhG">From gallery</button></div><input type="file" id="sitePh" accept="image/*" capture="environment" data-sitephoto hidden><input type="file" id="sitePhG" accept="image/*" data-sitephoto hidden>`:''}</div></details>
+ <p class="saved muted" id="savedLine">${d.updated?'Saved '+fTime(d.updated):'Changes save by themselves'}</p>`;
+ updateSiteMeta();
+}
+function updateSiteMeta(){
+ const d=S.draft||{},L=level(d),Lv=LEVELS[L],sug=suggest(d),p=$('#lvlPanel');if(!p)return;
+ p.className='lvlpanel '+Lv.c;p.innerHTML=`${ICON.sign}<div><small>Landslide level · ${d.levelOverride?'set by you (suggested '+LEVELS[sug].t+')':'suggested from signs and weather'}</small><b>${Lv.t}</b><span>${Lv.d}</span></div>`;
+ const obs=LANDSLIDE.filter(x=>d.slide&&d.slide[x.k]).length,ctl=CONTROLS.filter(x=>(d.controls||{})[x.k]).length,no=CONTROLS.filter(x=>(d.controls||{})[x.k]==='no').length;
+ $('#sumWx').textContent=[d.weather||'Not set',d.rain24?'rain in 24 h':''].filter(Boolean).join(' · ');
+ $('#sumSlide').textContent=obs?obs+' seen':'None seen';
+ $('#sumCtl').textContent=`${ctl} of ${CONTROLS.length}${no?' · '+no+' no':''}`;
+ $('#sumNotes').textContent=d.incidents?'Incident written':d.notes?'Notes written':'Empty';
+ $('#sumPh').textContent=String((d.photos||[]).length);
+ renderHeader();
+}
+function siteChange(t){
+ const d=S.draft||(S.draft={});
+ if(t.dataset.slide){d.slide=d.slide||{};if(t.checked)d.slide[t.dataset.slide]=true;else delete d.slide[t.dataset.slide]}
+ else if(t.dataset.cap!=null){const x=(d.photos||[])[+t.dataset.cap];if(x)x.cap=t.value}
+ else if(t.dataset.sf){d[t.dataset.sf]=t.type==='checkbox'?t.checked:t.value}
+ dirty();
+}
+function dirty(){S.dirty=true;const l=$('#savedLine');if(l)l.textContent='Saving…';clearTimeout(dirty.t);dirty.t=setTimeout(saveDay,1200);updateSiteMeta()}
+async function saveDay(){
+ clearTimeout(dirty.t);if(!S.dirty)return;const date=S.date,d=S.draft;d.date=date;d.updated=Date.now();d.by=checker();d.level=level(d);S.dirty=false;
+ try{await write('days/'+date,clone(d));const l=$('#savedLine');if(l&&date===S.date)l.textContent='Saved '+fTime(d.updated)}
+ catch(e){S.dirty=true;toast(errText(e));const l=$('#savedLine');if(l)l.textContent='Not saved. '+errText(e)}
+}
+async function addSitePhoto(t){
+ const f=t.files&&t.files[0];t.value='';if(!f)return;toast('Adding photo…');
+ try{const date=S.date;const r=await compress(f,1100,.72,`${fDate(today())} ${fTime(Date.now())}${S.cfg.site?' · '+S.cfg.site:''}`);const s=await storePhoto(r.blob,r.w,r.h);if(date!==S.date)return;const d=S.draft;d.photos=d.photos||[];d.photos.push({ref:s.ref,w:s.w,h:s.h,cap:''});S.open.add('ph');S.dirty=true;await saveDay();buildSite();toast('Photo added')}
+ catch(e){toast(errText(e))}
+}
+async function rmSitePhoto(i){
+ const d=S.draft,x=d.photos&&d.photos[i];if(!x)return;if(!await requireAdmin())return;if(!await ask('Remove this site photo?','Remove'))return;
+ d.photos.splice(i,1);S.dirty=true;await saveDay();delPhoto(x.ref);buildSite();
+}
+
+/* ---------- reports ---------- */
+let cfgT;
+async function saveCfg(){try{await write('config/site',clone(S.cfg));S.cfgDirty=false;$('#cfgSaved').textContent='Saved';renderHeader()}catch(e){$('#cfgSaved').textContent=errText(e)}}
+function renderReports(fill){const lk=locked();['project','site','company','inspector'].forEach(k=>{const el=$(`[data-cfg="${k}"]`);if(!el)return;el.readOnly=lk;if(document.activeElement!==el&&(fill||!S.cfgDirty))el.value=S.cfg[k]||''});$('#cfgUnlock').hidden=!lk;renderRepSelect();repSub()}
+function renderRepSelect(){const sel=$('#repPerson'),cur=sel.value,list=S.crew.slice().sort(byName);sel.innerHTML=list.length?list.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.left?' (left site)':''}</option>`).join(''):'<option value="">No crew yet</option>';if(list.some(p=>p.id===cur))sel.value=cur}
+function repSub(){const d=$('#repDate').value||S.date,el=$('#repDaySub');if(!el)return;el.textContent=d===S.date?`${fDate(d)} · ${Object.keys(S.checks).length} checked · ${(S.draft.photos||[]).length} site photos`:fDate(d)}
+async function fetchDay(date){
+ if(date===S.date){if(S.dirty)await saveDay();return{checks:Object.values(S.checks),day:clone(S.draft)}}
+ const[cs,ds]=await Promise.all([S.db.collection('checks').where('date','==',date).get(),S.db.doc('days/'+date).get()]);
+ return{checks:cs.docs.map(x=>({...x.data(),id:x.id})),day:ds.exists?clone(ds.data()):{}};
+}
+async function checksFor(pid){const s=await S.db.collection('checks').where('personId','==',pid).get();return s.docs.map(x=>({...x.data(),id:x.id}))}
+function summaryText(date,checks,day){
+ const recs=checks.slice().sort(byName),ids=new Set(recs.map(r=>r.personId)),nc=date===today()?S.crew.filter(p=>!p.left&&!ids.has(p.id)).sort(byName):[];
+ const ev=recs.map(r=>[r,evalCheck(r)]),ok=ev.filter(([,e])=>e.state==='ok').length,L=level(day);
+ const L1=[`HSE daily check · ${[S.cfg.project,S.cfg.site].filter(Boolean).join(' · ')||'Site'} · ${fDate(date)}`,`Landslide level: ${LEVELS[L].t.toUpperCase()} – ${LEVELS[L].d}`];
+ if(day.weather||day.rain24)L1.push(`Weather: ${[day.weather,day.rain24?'rain in last 24 h':''].filter(Boolean).join(', ')}`);
+ const obs=LANDSLIDE.filter(x=>day.slide&&day.slide[x.k]);if(obs.length)L1.push('Warning signs: '+obs.map(x=>x.t.toLowerCase()).join('; '));
+ L1.push(`Crew checked: ${recs.length}${nc.length?' of '+(recs.length+nc.length):''} · Compliant: ${ok} · With issues: ${recs.length-ok}`);
+ const bad=ev.filter(([,e])=>e.state==='bad');if(bad.length){L1.push('PPE issues:');bad.forEach(([r,e])=>L1.push(`- ${r.name}: ${e.list.join(', ')}${r.action?' ('+r.action+')':''}`))}
+ if(nc.length)L1.push('Not checked: '+nc.map(p=>p.name).join(', '));
+ const no=CONTROLS.filter(x=>(day.controls||{})[x.k]==='no');if(no.length)L1.push('Controls not in place: '+no.map(x=>x.t.toLowerCase()).join('; '));
+ if(day.tbtTopic)L1.push('Toolbox talk: '+day.tbtTopic);
+ if(day.incidents)L1.push('Incidents: '+day.incidents);
+ if(S.cfg.inspector||officer())L1.push('HSE officer: '+(officer()||S.cfg.inspector));
+ return L1.join('\n');
+}
+async function copySummary(){
+ const date=$('#repDate').value||S.date;let txt='';
+ try{const{checks,day}=await fetchDay(date);txt=summaryText(date,checks,day||{})}catch(e){toast(errText(e));return}
+ try{await navigator.clipboard.writeText(txt);toast('Summary copied. Paste it in WhatsApp or email.')}catch(e){showText(txt)}
+}
+
+/* ---------- backup ---------- */
+async function exportBackup(){
+ if(!await requireAdmin())return;
+ if(!S.dl){toast("Downloads aren't available in this view. Open the app's link in a browser to export.");return}
+ toast('Preparing backup…');
+ try{
+  const docs={};const[cs,ds]=await Promise.all([S.db.collection('checks').get(),S.db.collection('days').get()]);
+  S.crew.forEach(p=>{const v={...p};delete v.id;docs['crew/'+p.id]=v});cs.docs.forEach(x=>docs['checks/'+x.id]=x.data());ds.docs.forEach(x=>docs['days/'+x.id]=x.data());docs['config/site']=clone(S.cfg);
+  const refs=new Set();Object.values(docs).forEach(v=>{if(v.photo)refs.add(v.photo);(v.photos||[]).forEach(p=>p&&p.ref&&refs.add(p.ref))});
+  const photos={};let n=0;for(const r of refs){const im=await imgFor(r);if(im)photos[r]=im.data;n++;if(n%5===0)toast(`Packing photos ${n} of ${refs.size}…`)}
+  const name=`HSE_Backup_${today()}${S.cfg.site?'_'+slug(S.cfg.site):''}.json`;
+  await S.dl.save({filename:name,data:new Blob([JSON.stringify({app:'hse-site-check',version:1,exported:new Date().toISOString(),docs,photos})],{type:'application/json'})});
+  toast('Backup saved: '+name);
+ }catch(e){toast(e&&e.code==='declined'?'Backup cancelled.':e&&e.code==='host_unavailable'?"This app can't save files. Open it in a browser to export.":'Backup failed. '+errText(e))}
+}
+async function importBackup(input){
+ const f=input.files&&input.files[0];input.value='';if(!f)return;if(!await requireAdmin())return;
+ let data;try{data=JSON.parse(await f.text())}catch(e){toast("That file isn't an HSE Site Check backup.");return}
+ if(!data||data.app!=='hse-site-check'||!data.docs||typeof data.docs!=='object'){toast("That file isn't an HSE Site Check backup.");return}
+ const paths=Object.keys(data.docs).filter(p=>/^(crew|checks|days)\/[A-Za-z0-9_.:@+~-]{1,120}$/.test(p)||p==='config/site');
+ const cnt=k=>paths.filter(p=>p.startsWith(k+'/')).length;
+ const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+ if(!await ask(`Import ${pl(cnt('crew'),'person record')}, ${pl(cnt('checks'),'daily check')} and ${pl(cnt('days'),'site day')}? Records with the same IDs here will be replaced.`,'Import'))return;
+ try{
+  const map={};let i=0;
+  for(const[ref,d]of Object.entries(data.photos||{})){if(typeof d!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d))continue;const b=dataToBlob(d);if(!b)continue;const im=await loadImg(d).catch(()=>null);const r=await storePhoto(b,im?im.naturalWidth:0,im?im.naturalHeight:0);map[ref]=r.ref;i++;if(i%5===0)toast(`Restoring photos ${i}…`)}
+  for(const p of paths){const v=data.docs[p];if(!v||typeof v!=='object'||Array.isArray(v))continue;const c=clone(v);if(c.photo)c.photo=map[c.photo]||'';if(Array.isArray(c.photos))c.photos=c.photos.filter(x=>x&&map[x.ref]).map(x=>({...x,ref:map[x.ref]}));await write(p,c)}
+  closeSheet();toast('Backup imported');
+ }catch(e){toast('Import stopped. '+errText(e))}
+}
+
+/* ---------- PDF ---------- */
+let JSP=null;
+function loadPDF(){if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);if(JSP)return JSP;JSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=PDF_LIB;s.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(new Error('lib'));s.onerror=()=>{JSP=null;rej(new Error('lib'))};document.head.appendChild(s)});return JSP}
+const PC={blue:[11,79,150],ink:[20,30,42],muted:[98,112,127],line:[212,220,229],ok:[21,127,69],bad:[196,24,47],amber:[176,120,0],soft:[241,244,247],warn:[242,183,5]};
+const LCOL={normal:PC.ok,watch:PC.warn,stop:PC.bad};
+const STL={worn:['Worn',PC.ok],missing:['Missing',PC.bad],damaged:['Damaged',PC.amber]};
+const rgb=h=>{const n=parseInt(String(h).slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const ps=s=>String(s??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,'?');
+async function viaCanvas(src){const im=await loadImg(src);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/jpeg',.85)}
+async function imgFor(ref){
+ ref=String(ref||'');if(!ref)return null;
+ try{let data='';
+  if(ref.startsWith('d:')){await loadSrc(ref);data=SRC[ref]||''}
+  else if(ref.startsWith('l:')){let b=BLOB[ref];if(!b&&S.local)b=await S.local.getBlob(ref.slice(2));data=b?await blobToData(b):''}
+  else if(ref.startsWith('a:')){const src=photoSrc(ref);if(!src)return null;try{const r=await fetch(src);const b=await r.blob();if(!r.ok||b.type!=='image/jpeg')throw 0;data=await blobToData(b)}catch(_){data=await viaCanvas(src)}}
+  if(!data)return null;const im=await loadImg(data);return{data,w:im.naturalWidth,h:im.naturalHeight};
+ }catch(e){return null}
+}
+async function loadAll(refs){let n=0;const t=refs.filter(Boolean).length;return Promise.all(refs.map(async r=>{const v=r?await imgFor(r):null;if(r){n++;setStatus(`Loading photos ${n} of ${t}…`)}return v}))}
+function newDoc(J,o,title,right){const d=new J({orientation:o==='l'?'landscape':'portrait',unit:'mm',format:'a4'});const c={d,o:o==='l'?'landscape':'portrait',W:d.internal.pageSize.getWidth(),H:d.internal.pageSize.getHeight(),M:12,y:0,title,right};head(c);return c}
+function head(c){const{d,W,M}=c;d.setFillColor(...PC.blue);d.rect(0,0,W,18,'F');d.setFillColor(255,255,255);d.circle(M+5,9,5,'F');d.setFillColor(11,92,181);d.circle(M+5,9,3.9,'F');d.setFillColor(255,255,255);d.rect(M+2.2,9.4,5.6,1.1,'F');d.circle(M+5,9.4,2.3,'F');d.setFillColor(11,92,181);d.rect(M+2.6,9.5,4.8,.3,'F');
+ d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(14);d.text(ps(c.title),M+13,10.9);d.setFontSize(11);d.text(ps(c.right),W-M,10.9,{align:'right'});d.setTextColor(...PC.ink);c.y=25}
+function need(c,h){if(c.y+h>c.H-13){c.d.addPage('a4',c.o);head(c);return true}return false}
+function footer(c){const{d,W,H,M}=c,n=d.getNumberOfPages(),left=ps([S.cfg.project||'HSE site check',S.cfg.site].filter(Boolean).join(' · ')+' · made '+fDate(today())+' '+fTime(Date.now()));for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(...PC.muted);d.text(left,M,H-6);d.text(`Page ${i} of ${n}`,W-M,H-6,{align:'right'})}}
+function h2(c,t,next){need(c,14+(next||10));const{d,M,W}=c;c.y+=2;d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(...PC.blue);d.text(ps(t),M,c.y+4);d.setDrawColor(...PC.line);d.setLineWidth(.3);d.line(M,c.y+6.5,W-M,c.y+6.5);c.y+=10;d.setTextColor(...PC.ink)}
+function para(c,label,text){const{d,M,W}=c,lw=label?30:0;d.setFont('helvetica','normal');d.setFontSize(9.5);let lines=d.splitTextToSize(ps(text||'-'),W-2*M-lw);const lh=4.4;let first=true;
+ while(lines.length){need(c,lh+1);const fit=Math.max(1,Math.floor((c.H-13-c.y)/lh));const part=lines.slice(0,fit);lines=lines.slice(fit);if(label&&first){d.setFont('helvetica','bold');d.setTextColor(...PC.muted);d.text(ps(label),M,c.y+3.5)}d.setFont('helvetica','normal');d.setTextColor(...PC.ink);d.text(part,M+lw,c.y+3.5);c.y+=part.length*lh;first=false;if(lines.length){c.d.addPage('a4',c.o);head(c)}}c.y+=2}
+function info(c,pairs){const{d,M,W}=c,cols=3,w=(W-2*M)/cols;pairs.forEach(([l,v],i)=>{const x=M+(i%cols)*w,y=c.y+Math.floor(i/cols)*11;d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(...PC.muted);d.text(ps(l),x,y+3);d.setFontSize(10);d.setTextColor(...PC.ink);d.text(d.splitTextToSize(ps(v||'-'),w-4)[0],x,y+8)});c.y+=Math.ceil(pairs.length/cols)*11+2;d.setDrawColor(...PC.line);d.setLineWidth(.3);d.line(M,c.y,W-M,c.y);c.y+=5}
+function tiles(c,arr){need(c,24);const{d,M,W}=c,n=arr.length,g=3,w=(W-2*M-g*(n-1))/n,h=18;arr.forEach(([v,l,col,fill],i)=>{const x=M+i*(w+g);let tc=col||PC.ink,lc=PC.muted;if(fill){d.setFillColor(...col);tc=lc=col===PC.warn?PC.ink:[255,255,255]}else d.setFillColor(...PC.soft);d.roundedRect(x,c.y,w,h,2,2,'F');d.setFont('helvetica','bold');d.setFontSize(String(v).length>5?12.5:17);d.setTextColor(...tc);d.text(ps(v),x+3.5,c.y+9);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...lc);d.text(ps(l),x+3.5,c.y+14.8)});c.y+=h+5;d.setTextColor(...PC.ink)}
+function levelStrip(c,L,day){const{d,M,W}=c;d.setFontSize(9.2);const txt=d.splitTextToSize(ps(LEVELS[L].d),W-2*M-52),h=Math.max(15,7+txt.length*4);need(c,h+3);d.setFillColor(...LCOL[L]);d.roundedRect(M,c.y,W-2*M,h,2,2,'F');const tc=L==='watch'?PC.ink:[255,255,255];d.setTextColor(...tc);d.setFont('helvetica','bold');d.setFontSize(14);d.text(ps(LEVELS[L].t.toUpperCase()),M+4,c.y+7.5);d.setFont('helvetica','normal');d.setFontSize(7.4);d.text(day.levelOverride?'Set by HSE officer':'Suggested from signs and weather',M+4,c.y+12);d.setFontSize(9.2);d.text(txt,M+48,c.y+6);d.setTextColor(...PC.ink);c.y+=h+4}
+function controlsTable(c,day){const{d,M,W}=c,ctl=day.controls||{};CONTROLS.forEach((x,i)=>{need(c,6.2);if(i%2===0){d.setFillColor(...PC.soft);d.rect(M,c.y,W-2*M,6.2,'F')}d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(...PC.ink);d.text(ps(x.t),M+2,c.y+4.3);const v=ctl[x.k];const[lab,col]=v==='yes'?['Yes',PC.ok]:v==='no'?['No',PC.bad]:v==='na'?['N/A',PC.muted]:['Not answered',PC.muted];d.setFont('helvetica','bold');d.setTextColor(...col);d.text(lab,W-M-2,c.y+4.3,{align:'right'});c.y+=6.2});d.setTextColor(...PC.ink);c.y+=3}
+function placeImg(c,img,x,y,bw,bh){const{d}=c;d.setFillColor(232,237,242);d.rect(x,y,bw,bh,'F');if(!img){d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...PC.muted);d.text('No photo',x+bw/2,y+bh/2+1,{align:'center'});d.setTextColor(...PC.ink);return}const r=Math.min(bw/img.w,bh/img.h),w=img.w*r,h=img.h*r;try{d.addImage(img.data,'JPEG',x+(bw-w)/2,y+(bh-h)/2,w,h,undefined,'FAST')}catch(e){}}
+function photoGrid(c,list,imgs){const{d,M,W}=c,g=4,n=3,w=(W-2*M-g*(n-1))/n,h=w*.75;for(let i=0;i<list.length;i+=n){need(c,h+9);for(let j=0;j<n&&i+j<list.length;j++){const x=M+j*(w+g);placeImg(c,imgs[i+j],x,c.y,w,h);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...PC.muted);d.text(d.splitTextToSize(ps(list[i+j].cap||'Site photo '+(i+j+1)),w)[0],x,c.y+h+4)}c.y+=h+8}d.setTextColor(...PC.ink)}
+function card(c,r,img,title,sub){
+ const H=58;need(c,H+4);const{d,M,W}=c,x=M,y=c.y,w=W-2*M,x0=x+46,rx=x+w-3,e=evalCheck(r);
+ d.setDrawColor(...PC.line);d.setLineWidth(.3);d.roundedRect(x,y,w,H,2,2,'S');placeImg(c,img,x+3,y+3,39,52);
+ d.setFont('helvetica','bold');d.setFontSize(11.5);d.setTextColor(...PC.ink);d.text(d.splitTextToSize(ps(title),rx-x0-36)[0],x0,y+8);
+ d.setFillColor(...(e.state==='ok'?PC.ok:PC.bad));d.roundedRect(rx-32,y+3.6,32,6.4,1.5,1.5,'F');d.setTextColor(255);d.setFontSize(8.5);d.text(e.state==='ok'?'Compliant':'Non-compliant',rx-16,y+7.9,{align:'center'});
+ d.setFont('helvetica','normal');d.setFontSize(8.8);d.setTextColor(...PC.muted);d.text(d.splitTextToSize(ps(sub||' '),rx-x0)[0],x0,y+13.2);d.text(ps(`Checked ${fTime(r.time)}${r.by?' by '+r.by:''}`),x0,y+18.2);
+ d.setFont('helvetica','bold');d.setTextColor(...(r.fit===false?PC.bad:PC.ok));d.text(r.fit===false?'NOT fit for work':'Fit for work',rx,y+18.2,{align:'right'});
+ let ry=y+21.2;PPE.filter(it=>r.status&&r.status[it.k]).forEach((it,i)=>{if(i%2===0){d.setFillColor(...PC.soft);d.rect(x0-1.5,ry,rx-x0+1.5,5.4,'F')}d.setFont('helvetica','normal');d.setFontSize(8.8);d.setTextColor(...PC.ink);d.text(it.name,x0,ry+3.8);const cn=(r.assigned||{})[it.k]||'';d.setFillColor(...rgb(colorOf(it.k,cn)));d.setDrawColor(120,128,138);d.setLineWidth(.2);d.circle(x0+40,ry+2.7,1.7,'FD');d.text(ps(cn||'-'),x0+43.5,ry+3.8);const[lab,col]=STL[r.status[it.k]]||['-',PC.muted];d.setFont('helvetica','bold');d.setTextColor(...col);d.text(lab,rx-1,ry+3.8,{align:'right'});ry+=5.4});
+ const extra=[r.action&&'Action: '+r.action,r.remark&&'Note: '+r.remark].filter(Boolean).join('   ');
+ if(extra){d.setFont('helvetica','normal');d.setFontSize(8.3);d.setTextColor(...PC.ink);d.text(d.splitTextToSize(ps(extra),rx-x0).slice(0,2),x0,y+H-5.6)}
+ d.setTextColor(...PC.ink);c.y+=H+4;
+}
+function signatures(c){need(c,32);const{d,M,W}=c;c.y+=4;const w=(W-2*M-12)/2;[[adminOn()&&S.adminCfg.title||'HSE officer',officer()||S.cfg.inspector||''],['Site engineer / supervisor','']].forEach(([t,n],i)=>{const x=M+i*(w+12);d.setFont('helvetica','bold');d.setFontSize(9.5);d.setTextColor(...PC.ink);d.text(t,x,c.y+4);d.setFont('helvetica','normal');d.setFontSize(9);if(n)d.text(ps(n),x+12,c.y+11);d.setTextColor(...PC.muted);d.text('Name',x,c.y+12);d.text('Signature',x,c.y+22);d.setDrawColor(...PC.line);d.line(x+12,c.y+12.8,x+w,c.y+12.8);d.line(x+17,c.y+22.8,x+w,c.y+22.8)});d.setTextColor(...PC.ink);c.y+=28}
+async function pdfDay(J,date){
+ setStatus('Loading the day’s records…');const{checks,day:dy}=await fetchDay(date),day=dy||{};
+ const recs=checks.slice().sort(byName),ids=new Set(recs.map(r=>r.personId)),nc=date===today()?S.crew.filter(p=>!p.left&&!ids.has(p.id)).sort(byName):[],photos=day.photos||[];
+ const imgs=await loadAll([...recs.map(r=>r.photo),...photos.map(p=>p.ref)]);
+ setStatus('Building the PDF…');
+ const c=newDoc(J,'p','HSE daily PPE & site check',fDate(date)),L=level(day),ok=recs.filter(r=>evalCheck(r).state==='ok').length,bad=recs.length-ok;
+ info(c,[['Project',S.cfg.project],['Site / location',S.cfg.site],['Contractor',S.cfg.company],['HSE officer',officer()||S.cfg.inspector||day.by],['Weather',[day.weather,day.rain24?'rain in last 24 h':''].filter(Boolean).join(', ')||'Not recorded'],['Toolbox talk',day.tbtTopic||((day.controls||{}).tbt==='yes'?'Held':'Not recorded')]]);
+ tiles(c,[[String(recs.length),'People checked'],[String(ok),'Fully compliant',PC.ok],[String(bad),'With PPE issues',bad?PC.bad:PC.ink],[String(nc.length),'Not checked',nc.length?PC.amber:PC.ink],[LEVELS[L].t,'Landslide level',LCOL[L],1]]);
+ h2(c,'Landslide watch');levelStrip(c,L,day);
+ const obs=LANDSLIDE.filter(x=>day.slide&&day.slide[x.k]);para(c,'Signs seen',obs.length?obs.map(x=>'- '+x.t+(x.crit?' (critical)':'')).join('\n'):'None seen');
+ h2(c,'Site controls');controlsTable(c,day);
+ h2(c,'Incidents and notes');para(c,'Incidents',day.incidents||'None reported');para(c,'Notes',day.notes||'-');
+ if(photos.length){h2(c,`Site photos (${photos.length})`,56);photoGrid(c,photos,imgs.slice(recs.length))}
+ h2(c,`Personnel checks (${recs.length})`,recs.length?62:10);if(!recs.length)para(c,'','No one was checked on this date.');
+ recs.forEach((r,i)=>card(c,r,imgs[i],r.name,[r.role,r.idno&&'ID '+r.idno,r.company].filter(Boolean).join(' · ')));
+ if(nc.length){h2(c,`On the crew list but not checked (${nc.length})`);para(c,'',nc.map(p=>p.name+(p.role?' ('+p.role+')':'')).join(', '))}
+ signatures(c);footer(c);
+ return{name:`HSE_Daily_${date}${S.cfg.site?'_'+slug(S.cfg.site):''}.pdf`,blob:c.d.output('blob')};
+}
+async function pdfRecord(J,pid){
+ const p=S.crew.find(x=>x.id===pid);if(!p)throw new Error('Choose a person first.');
+ setStatus('Loading '+p.name+'’s records…');const recs=(await checksFor(pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const imgs=await loadAll([p.photo,...recs.map(r=>r.photo)]);setStatus('Building the PDF…');
+ const c=newDoc(J,'p','Personnel HSE record',p.name),{d,M,W}=c;
+ placeImg(c,imgs[0],M,c.y,34,45);const x0=M+40,cw=(W-M-x0)/2;
+ d.setFont('helvetica','bold');d.setFontSize(15);d.setTextColor(...PC.ink);d.text(d.splitTextToSize(ps(p.name),W-M-x0)[0],x0,c.y+6);
+ [['Trade / role',p.role],['ID / card no.',p.idno],['Contractor',p.company],['Phone',p.phone],['Emergency contact',p.emerg],['Blood group',p.blood],['HSE induction',fDate(p.induct)],['Status',p.left?'Left site':'On site']].forEach(([l,v],i)=>{const x=x0+(i%2)*cw,y=c.y+10+Math.floor(i/2)*9;d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(...PC.muted);d.text(l,x,y+2.5);d.setFontSize(9.5);d.setTextColor(...PC.ink);d.text(d.splitTextToSize(ps(v||'-'),cw-3)[0],x,y+6.8)});
+ c.y+=50;h2(c,'PPE issued');
+ const cols=[['Item',M+2],['Colour',M+50],['Size',M+100],['Issued on',M+130]];d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(...PC.muted);cols.forEach(([t,x])=>d.text(t,x,c.y+3.5));c.y+=5.5;
+ PPE.forEach((it,i)=>{const a=(p.ppe||{})[it.k];if(i%2===0){d.setFillColor(...PC.soft);d.rect(M,c.y,W-2*M,6.4,'F')}d.setFont('helvetica','normal');d.setFontSize(9.2);d.setTextColor(...PC.ink);d.text(it.name,M+2,c.y+4.4);if(a&&a.on){d.setFillColor(...rgb(colorOf(it.k,a.color)));d.setDrawColor(120,128,138);d.setLineWidth(.2);d.circle(M+51.8,c.y+3.2,1.8,'FD');d.text(ps(a.color||'-'),M+55,c.y+4.4);d.text(ps(a.size||'-'),M+100,c.y+4.4);d.text(ps(fDate(a.date)||'-'),M+130,c.y+4.4)}else{d.setTextColor(...PC.muted);d.text('Not issued',M+50,c.y+4.4)}c.y+=6.4});c.y+=4;
+ const ok=recs.filter(r=>evalCheck(r).state==='ok').length;
+ h2(c,`Daily checks (${recs.length})`,recs.length?70:10);para(c,'',recs.length?`${ok} of ${recs.length} checks fully compliant. Newest first.`:'No daily checks recorded yet.');
+ recs.forEach((r,i)=>card(c,r,imgs[i+1],fDate(r.date),[r.role,r.company].filter(Boolean).join(' · ')));
+ footer(c);return{name:`HSE_Record_${slug(p.name)||'person'}_${today()}.pdf`,blob:c.d.output('blob')};
+}
+async function pdfRegister(J){
+ const list=S.crew.filter(p=>!p.left).sort(byName);if(!list.length)throw new Error('Add your crew first.');
+ const imgs=await loadAll(list.map(p=>p.photo));setStatus('Building the PDF…');
+ const c=newDoc(J,'l','Crew and PPE register',fDate(today())),{d,M,W}=c;
+ info(c,[['Project',S.cfg.project],['Site / location',S.cfg.site],['Contractor',S.cfg.company],['HSE officer',officer()||S.cfg.inspector],['People on site',String(list.length)],['Made',fDate(today())+' '+fTime(Date.now())]]);
+ const cols=[['#',8],['Photo',15],['Name',40],['Trade / role',32],['ID / card',25],['Contractor',28],...PPE.map(x=>[x.short,25])];
+ const hdr=()=>{d.setFillColor(...PC.blue);d.rect(M,c.y,W-2*M,7,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(8.5);let x=M;cols.forEach(([t,w])=>{d.text(t,x+1.5,c.y+4.8);x+=w});c.y+=7;d.setTextColor(...PC.ink)};
+ const cut=(s,w)=>d.splitTextToSize(ps(s||'-'),w-3)[0];
+ hdr();list.forEach((p,i)=>{const rh=17;if(need(c,rh))hdr();if(i%2){d.setFillColor(...PC.soft);d.rect(M,c.y,W-2*M,rh,'F')}let x=M;const ty=c.y+6;
+  d.setFont('helvetica','normal');d.setFontSize(8.8);d.setTextColor(...PC.muted);d.text(String(i+1),x+1.5,ty);x+=8;
+  placeImg(c,imgs[i],x+1.5,c.y+1.5,11.5,14);x+=15;
+  d.setFont('helvetica','bold');d.setFontSize(9.2);d.setTextColor(...PC.ink);d.text(cut(p.name,40),x+1.5,ty);d.setFont('helvetica','normal');d.setFontSize(7.8);d.setTextColor(...PC.muted);d.text(cut([p.phone,p.blood&&'Blood '+p.blood].filter(Boolean).join(' · '),40),x+1.5,ty+4.5);x+=40;
+  d.setFontSize(8.8);d.setTextColor(...PC.ink);[[p.role,32],[p.idno,25],[p.company,28]].forEach(([v,w])=>{d.text(cut(v,w),x+1.5,ty);x+=w});
+  PPE.forEach(it=>{const a=(p.ppe||{})[it.k];if(a&&a.on){d.setFillColor(...rgb(colorOf(it.k,a.color)));d.setDrawColor(120,128,138);d.setLineWidth(.2);d.circle(x+3.2,ty-1.2,1.8,'FD');d.setFontSize(8.6);d.setTextColor(...PC.ink);d.text(cut(a.color,21),x+6.2,ty);d.setFontSize(7.4);d.setTextColor(...PC.muted);d.text(cut([a.size&&'Size '+a.size,a.date&&fDate(a.date)].filter(Boolean).join(' · '),25),x+1.5,ty+4.5)}else{d.setFontSize(8.4);d.setTextColor(...PC.muted);d.text('Not issued',x+1.5,ty)}x+=25});
+  c.y+=rh});
+ footer(c);return{name:`HSE_Crew_PPE_Register_${today()}.pdf`,blob:c.d.output('blob')};
+}
+
+let busy=false;
+async function runPDF(kind,arg){
+ if(busy)return;
+ if(!S.dl){toast("Downloads aren't available in this view. Open the app's link in Chrome or on a computer to download PDFs.");return}
+ busy=true;$$('[data-pdf],[data-recpdf]').forEach(b=>b.disabled=true);setStatus('Preparing the PDF…');
+ try{const J=await loadPDF();const out=kind==='day'?await pdfDay(J,arg):kind==='rec'?await pdfRecord(J,arg):await pdfRegister(J);
+  setStatus('Saving '+out.name+'…');
+  try{await S.dl.save({filename:out.name,data:out.blob});setStatus('Saved '+out.name)}
+  catch(e){const m={declined:'Download cancelled.',host_unavailable:"This app can't save files. Open the app's link in Chrome or on a computer to download.",rate_limited:'Another download is waiting. Try again in a moment.',too_large:'The PDF is too large for this download.'}[e&&e.code]||"The PDF couldn't be saved here. Try opening the app in a browser.";setStatus(m);toast(m)}
+ }catch(e){const m=e&&e.message==='lib'?"The PDF tool couldn't load. Check the internet connection and try again.":(e&&e.message)||'Could not make the PDF.';setStatus(m);toast(m)}
+ busy=false;$$('[data-pdf],[data-recpdf]').forEach(b=>b.disabled=false);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ if(S.unlocked)S.lastAct=Date.now();
+ const t=e.target.closest('button');if(!t||t.closest('.dlgw'))return;const ds=t.dataset,par=t.parentNode;
+ if(ds.pick){openPicker(ds.pick);return}
+ if(ds.check){openCheck(ds.check);return}
+ if(ds.edit){editPerson(ds.edit);return}
+ if(t.id==='addCrew'||'add' in ds){addPerson();return}
+ if(t.id==='setBtn'){openSettings();return}
+ if(t.id==='lockBtn'){S.unlocked?lockNow():requireAdmin();return}
+ if(t.id==='cfgUnlock'){requireAdmin();return}
+ if(t.id==='nextBtn'){const n=crewToday().find(p=>!S.checks[p.id]);if(n)openCheck(n.id);return}
+ if(ds.f&&par.id==='filter'){S.filter=ds.f;$$('#filter button').forEach(b=>b.setAttribute('aria-pressed',b===t));renderToday();return}
+ if('close' in ds){closeSheet();return}
+ if(ds.skinSet){applySkin(ds.skinSet);$$('[data-skin-set]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+ if(ds.set){settingsAction(ds.set);return}
+ if(ds.editp){const id=ds.editp;closeSheet();editPerson(id);return}
+ if(CK){
+  if(ds.st){CK.d.status[t.closest('.ppe').dataset.k]=ds.st;$$('button',par).forEach(b=>b.setAttribute('aria-pressed',b===t));ckIssue();return}
+  if('allworn' in ds){issued(CK.p).forEach(x=>CK.d.status[x.k]='worn');$$('.ppe [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st==='worn'));ckIssue();return}
+  if(par.hasAttribute('data-fit')){CK.d.fit=ds.v==='1';$$('button',par).forEach(b=>b.setAttribute('aria-pressed',b===t));ckIssue();return}
+  if('saveck' in ds){saveCheck(ds.saveck==='1');return}
+  if('clearck' in ds){clearCheck();return}
+ }
+ if(CR){
+  if('unlockedit' in ds){const id=CR.id;requireAdmin().then(ok=>{if(ok){closeSheet();openCrew(id,false)}});return}
+  if(ds.col&&!CR.ro){const k=ds.col;CR.d.ppe[k].color=ds.v;if(k==='helmet')CR.helmetTouched=true;refreshBlock(k);return}
+  if('savecrew' in ds){saveCrew();return}
+  if('left' in ds){CR.d.left=!CR.d.left;saveCrew();return}
+  if('delcrew' in ds){delCrew();return}
+ }
+ if(ds.recpdf){runPDF('rec',ds.recpdf);return}
+ if(ds.pdf){runPDF(ds.pdf,ds.pdf==='day'?($('#repDate').value||S.date):$('#repPerson').value);return}
+ if('copy' in ds){copySummary();return}
+ if(par.hasAttribute('data-wx')){const d=S.draft;d.weather=d.weather===ds.v?'':ds.v;$$('button',par).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.weather));dirty();return}
+ if(par.dataset.ctl){const k=par.dataset.ctl,d=S.draft;d.controls=d.controls||{};if(d.controls[k]===ds.v)delete d.controls[k];else d.controls[k]=ds.v;$$('button',par).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.controls[k]));dirty();return}
+ if(ds.rmphoto!=null){rmSitePhoto(+ds.rmphoto);return}
+});
+document.addEventListener('input',e=>{
+ if(S.unlocked)S.lastAct=Date.now();
+ const t=e.target;if(t.closest('.dlgw'))return;
+ if(t.id==='q'){S.q=t.value;renderToday();return}
+ if(t.id==='cq'){S.cq=t.value;renderCrew();return}
+ if(t.dataset.cfg){if(t.readOnly)return;S.cfg[t.dataset.cfg]=t.value;S.cfgDirty=true;$('#cfgSaved').textContent='Saving…';clearTimeout(cfgT);cfgT=setTimeout(saveCfg,900);return}
+ if(CK&&t.hasAttribute('data-remark')){CK.d.remark=t.value;return}
+ if(CR&&t.dataset.cf){crewField(t);return}
+ if(CR&&t.dataset.ps){CR.d.ppe[t.dataset.ps][t.dataset.p]=t.value;return}
+ if(t.type!=='checkbox'&&t.type!=='file'&&t.closest('#siteForm')&&(t.dataset.sf||t.dataset.cap!=null))siteChange(t);
+});
+document.addEventListener('change',e=>{
+ const t=e.target;if(t.closest('.dlgw'))return;
+ if(t.id==='date'){setDate(t.value||today());return}
+ if(t.id==='repDate'){repSub();return}
+ if(t.id==='showLeft'){S.showLeft=t.checked;renderCrew();return}
+ if(t.id==='impFile'){importBackup(t);return}
+ if(t.hasAttribute('data-shot')){onShot(t);return}
+ if(t.hasAttribute('data-refshot')){onRefShot(t);return}
+ if(t.hasAttribute('data-sitephoto')){addSitePhoto(t);return}
+ if(CK&&t.hasAttribute('data-action')){CK.d.action=t.value;return}
+ if(CR&&t.dataset.on){const k=t.dataset.on;CR.d.ppe[k].on=t.checked;t.closest('.ppeblk').classList.toggle('off',!t.checked);return}
+ if(t.type==='checkbox'&&t.closest('#siteForm'))siteChange(t);
+});
+document.addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matches('details[data-sec]')){t.open?S.open.add(t.dataset.sec):S.open.delete(t.dataset.sec)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.dlgw')&&$('#sheet'))closeSheet()});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#siteForm')&&S.dirty){clearTimeout(dirty.t);dirty.t=setTimeout(saveDay,300)}});
+window.addEventListener('hashchange',route);
+window.addEventListener('pagehide',()=>{if(S.dirty)saveDay()});
+
+/* ---------- start ---------- */
+async function init(){
+ $('#date').value=S.date;$('#date').max=today();$('#repDate').value=S.date;$('#repDate').max=today();
+ applySkin(S.skin);route();buildSite();renderLists();renderReports(true);renderLock();
+ if(TARGET==='app'){
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.installEvt=e});
+  const nat=window.HSENative&&window.HSENative.isNative;
+  if(!nat&&'serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ }
+ const C=window.claude;
+ if(C&&typeof C.use==='function'){
+  banner('info','Connecting to your saved records…');
+  const safe=p=>Promise.resolve(p).catch(()=>null);
+  const[db,assets,dl,desk]=await Promise.all(['db','assets','downloads','desktop'].map(n=>safe(C.use(n))));
+  S.assets=assets;S.dl=dl;S.desktop=desk;
+  if(db){S.db=db;S.where='claude';startDb();return}
+  await goDevice(true);return;
+ }
+ await goDevice(false);
+}
+async function goDevice(inArtifact){
+ const L=await makeLocal();S.local=L;S.db=L.db;S.where=L.persistent?'device':'memory';if(!S.dl&&!inArtifact)S.dl=localDL;S.mode='db';
+ if(!L.persistent)banner('warn',"This browser won't let the app store data, so records last only until you close it.");
+ else if(inArtifact)banner('warn',"Claude storage isn't available in this view, so records are saved in this browser only. Open the app from its Claude link while signed in to keep them with your account.");
+ else banner();
+ startDb();
+}
+init();
+}
+</script>
+</body>
+</html>

@@ -38,6 +38,8 @@ Put the `www` folder on any HTTPS host. GitHub Pages and Netlify Drop are both f
 
 This gives a home-screen app that runs full screen and offline, with no APK and no Play Protect scan. The full steps are in `docs/PUBLISHING.md` → Part A.
 
+**APK without Android Studio: let GitHub build it.** Upload this whole folder to a GitHub repository (a private one is fine). Then open **Actions → Build Android app → Run workflow**. After about 10 minutes, download `HSE-Site-Check-debug.apk` from the run's **Artifacts**, copy it to the phone and install it. Android will warn about an app from an unknown source; that's normal for any APK installed outside Play. The workflow is `.github/workflows/build-android.yml`.
+
 **2. Google Play (Android).** Run `npm install`, then `npm run android`, then build a signed bundle in Android Studio. See `docs/PUBLISHING.md` → Part B.
 
 **3. Apple App Store (iPhone / iPad).** You need a Mac with Xcode. Run `npm install`, then `npm run ios`. See `docs/PUBLISHING.md` → Part C.
