@@ -1,0 +1,29 @@
+{
+  "name": "hse-site-check",
+  "version": "1.1.0",
+  "description": "Daily PPE roll call with photos, landslide watch and PDF reports for construction sites.",
+  "private": true,
+  "license": "MIT",
+  "author": "Engr. Imaad Ullah Khan Yameen",
+  "scripts": {
+    "serve": "npx --yes http-server www -p 8080 -c-1",
+    "build:native": "esbuild native/native.js --bundle --format=iife --minify --target=es2019 --outfile=www/vendor/native.js",
+    "icons": "npx capacitor-assets generate --android --ios --iconBackgroundColor \"#0b4f96\" --iconBackgroundColorDark \"#0a1622\" --splashBackgroundColor \"#0b4f96\" --splashBackgroundColorDark \"#0a1622\"",
+    "android": "npx cap add android && node scripts/patch-native.mjs && npm run icons && npx cap sync android && npx cap open android",
+    "ios": "npx cap add ios && node scripts/patch-native.mjs && npm run icons && npx cap sync ios && npx cap open ios",
+    "sync": "npx cap sync",
+    "patch": "node scripts/patch-native.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "esbuild": "^0.28.2"
+  }
+}
