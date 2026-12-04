@@ -1,0 +1,13 @@
+{
+  "appId": "com.yameen.hsesitecheck",
+  "appName": "HSE Site Check",
+  "webDir": "www",
+  "backgroundColor": "#0b4f96",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b4f96"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "files.exclude": { "android": true, "ios": true, "node_modules": true },
+  "search.exclude": { "www/index.html": true, "dist/**": true, "www/vendor/**": true },
+  "files.readonlyInclude": { "www/index.html": true, "dist/artifact/index.html": true },
+  "editor.formatOnSave": false,
+  "html.format.wrapLineLength": 0
+}

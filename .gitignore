@@ -1,0 +1,13 @@
+node_modules/
+android/
+ios/
+*.keystore
+*.jks
+*.apk
+*.aab
+tests/out/
+tools/walkthrough/out/
+tools/walkthrough/scenes/
+__pycache__/
+.DS_Store
+Thumbs.db
