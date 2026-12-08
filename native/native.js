@@ -22,7 +22,7 @@ window.HSENative = {
   async saveFile(name, blob) {
     const ios = Capacitor.getPlatform() === 'ios';
     const res = await Filesystem.writeFile({
-      path: 'HSE-Site-Check/' + name,
+      path: 'HSE-Check/' + name,
       data: await toBase64(blob),
       directory: ios ? Directory.Documents : Directory.Cache,
       recursive: true

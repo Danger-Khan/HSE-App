@@ -11,3 +11,4 @@ tools/walkthrough/scenes/
 __pycache__/
 .DS_Store
 Thumbs.db
+key.properties

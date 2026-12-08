@@ -1,4 +1,4 @@
-# HSE Site Check
+# HSE Check
 
 A daily PPE roll call and site-safety app for construction and landslide-prone sites.
 
@@ -65,7 +65,7 @@ npm test             # 16 browser checks of the full flow (first time: pip insta
 
 ## Before you publish, change these
 
-- `capacitor.config.json` → `appId`. It must be unique to you, for example `com.yourcompany.hsesitecheck`, and it can't be changed after the first store upload.
+- `capacitor.config.json` → `appId`. It must be unique to you, for example `com.yourcompany.hsecheck`, and it can't be changed after the first store upload.
 - The contact email in `docs/PRIVACY_POLICY.md` and `www/privacy.html`, if you want a different one.
 - The store screenshots use sample people drawn as figures. You can keep them, or retake them with real crew who have agreed to it.
 

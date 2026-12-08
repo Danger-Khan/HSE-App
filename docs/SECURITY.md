@@ -1,7 +1,7 @@
 # Security notes
 
 ## HSE officer account (admin)
-- One officer account per app install, or per Claude artifact. It holds the name, designation, optional employee ID and password.
+- One officer account per app install, or per Claude artifact. It holds the name, designation, optional employee ID, optional photo and password. The account and photo are not in backup files.
 - The password is hashed with **PBKDF2-SHA-256 (150,000 rounds) and a random salt**. Only the hash is stored.
 - A **recovery code** (12 characters) is shown once when the account is created. It is also stored only as a hash. Using it forces a new password and issues a new code.
 - The officer is signed out after **15 minutes without activity**, or when they tap the lock icon.

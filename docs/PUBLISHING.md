@@ -1,4 +1,4 @@
-# Publishing HSE Site Check
+# Publishing HSE Check
 
 Fees and rules below were checked in November 2026. Stores change them, so confirm on the linked pages before you pay.
 
@@ -42,8 +42,14 @@ In Android Studio:
 3. Create an **upload key** (keystore). **Back up the keystore file and both passwords.** If you lose them, you can't update the app.
 4. Build the **release** bundle. It is written to `android/app/release/app-release.aab`.
 
+### Signed bundle from the command line (this PC)
+1. Create the upload key once. Type the password yourself:
+   `powershell -ExecutionPolicy Bypass -File D:\Yameen\Apps	ools\scripts\make_upload_key.ps1 -KeyFile D:\Yameen\Keys\hse-upload.jks -PropertiesFile D:\Yameen\Apps\HSESiteCheck\key.properties`
+2. Build: `powershell -ExecutionPolicy Bypass -File scriptsuild-release.ps1`
+3. Upload `apk\HSE-Check-<version>.aab`.
+
 ### Play Console
-1. **Create app.** Name: HSE Site Check. Default language: English. Type: App. Price: Free.
+1. **Create app.** Name: HSE Check. Default language: English. Type: App. Price: Free.
 2. **Store listing:** copy the texts from `STORE_LISTING.md`. Upload `store/icon-512-play.png`, `store/feature-graphic-1024x500.png` and the `store/screenshots/android-phone-*.png` files.
 3. **App content:**
    - Privacy policy: your `privacy.html` link from Part A.
@@ -78,7 +84,7 @@ In Xcode:
 4. Go to **Product → Archive → Distribute App → App Store Connect → Upload**.
 
 ### App Store Connect
-1. **New app.** Platform iOS. Name: HSE Site Check. Primary category: Business.
+1. **New app.** Platform iOS. Name: HSE Check. Primary category: Business.
 2. Copy the subtitle, description, keywords and support details from `STORE_LISTING.md`. Upload the `store/screenshots/iphone-6.9in-*.png` files.
 3. **App Privacy:** choose **Data Not Collected**. Privacy policy URL: your `privacy.html` link.
 4. **Export compliance:** the app uses only standard password hashing. `ITSAppUsesNonExemptEncryption` is already set to NO.

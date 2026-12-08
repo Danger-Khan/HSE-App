@@ -1,6 +1,6 @@
 {
   "name": "hse-site-check",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Daily PPE roll call with photos, landslide watch and PDF reports for construction sites.",
   "private": true,
   "license": "MIT",

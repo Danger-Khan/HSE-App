@@ -1,4 +1,4 @@
-# HSE Site Check: guide for Claude Code
+# HSE Check: guide for Claude Code
 
 Offline mobile app for construction and landslide-prone sites: crew register with PPE colours, daily photo roll call, landslide watch, PDF reports, and an HSE officer (admin) account. Plain HTML, CSS and JavaScript in one file, with no framework. It ships as an Android/iOS app (Capacitor 8), an installable web app (PWA), and a Claude artifact.
 
@@ -37,7 +37,7 @@ CSS first: theme variables use `light-dark()`, and `:root[data-skin=…]` blocks
 - `crew/{id}`: `{name, role, idno, company, phone, emerg, blood, induct, photo, left, ppe:{helmet|vest|goggles|shoes|ear:{on,color,size,date}}}`
 - `checks/{YYYY-MM-DD}_{personId}`: `{date, personId, name, role, assigned:{k:colour}, status:{k:'worn'|'missing'|'damaged'}, fit, action, remark, photo, time, by}`
 - `days/{YYYY-MM-DD}`: `{weather, rain24, slide:{k:true}, levelOverride, controls:{k:'yes'|'no'|'na'}, tbtTopic, incidents, notes, photos:[{ref,cap,w,h}], level}`
-- `config/site`: project details. `config/admin`: officer account (hashes only). `photos/{id}`: `{d: dataURL}` fallback.
+- `config/site`: project details. `config/admin`: officer account (password hashes, optional `photo` data URL). `photos/{id}`: `{d: dataURL}` fallback.
 
 ## Rules when changing code
 - Put any stored or typed text into HTML only through `esc()`. Put text into PDFs only through `ps()`: jsPDF's built-in fonts are Latin-1, so other characters print as `?`.

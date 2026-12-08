@@ -55,7 +55,10 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as prof:
             pg.click(selector)
         path = OUT / (name or d.value.suggested_filename); d.value.save_as(path); return path
     try:
-        pg.goto(URL); pg.wait_for_timeout(800); shot('01_empty')
+        pg.goto(URL); pg.wait_for_selector('.welcome', timeout=15000); shot('00_welcome')
+        check(pg.locator('.welcome [data-a=new]').count() == 1 and pg.locator('.welcome [data-a=imp]').count() == 1, 'first open offers account or restore')
+        check(pg.locator('.welcome [data-a=exp]').count() == 0, 'no backup button while there is nothing to back up')
+        pg.click('.welcome [data-a=skip]'); pg.wait_for_timeout(300); shot('01_empty')
         # project details
         pg.click('a[href="#reports"]')
         for k, v in [('project', 'Test Project'), ('site', 'Km 14 cut slope'), ('company', 'Test Builders')]:
@@ -64,9 +67,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as prof:
         # officer account
         pg.click('#setBtn'); pg.click('[data-set=setpw]')
         pg.fill('.dlgw input[data-i="0"]', 'Test Officer'); pg.fill('.dlgw input[data-i="3"]', 'site1234'); pg.fill('.dlgw input[data-i="4"]', 'site1234')
+        pg.set_input_files('#offCamG', P[3]); pg.wait_for_selector('[data-picbox] img', timeout=15000); shot('01b_officer')
         pg.click('.dlgw [data-a="1"]'); pg.wait_for_selector('.code-big', timeout=15000)
         code = pg.inner_text('.code-big'); check(len(code) == 14, 'recovery code shown')
-        pg.click('.dlgw [data-a="1"]'); pg.click('[data-set=lock]'); pg.click('.sh-head [data-close]')
+        pg.click('.dlgw [data-a="1"]'); check(pg.locator('#setBody .thumb img').count() == 1, 'officer photo shown in settings')
+        pg.click('[data-set=lock]'); pg.click('.sh-head [data-close]')
         # locked: wrong password, then recovery code
         pg.click('a[href="#crew"]'); pg.click('#addCrew')
         pg.fill('.dlgw input[data-i="0"]', 'wrong'); pg.click('.dlgw [data-a="1"]'); pg.wait_for_timeout(1500)
@@ -99,8 +104,19 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as prof:
         pg.click('[data-saveck="0"]'); pg.wait_for_timeout(900)
         check(pg.inner_text('#sumBig') == '2 of 3', 'summary shows 2 of 3 checked')
         shot('02_today')
+        # site type
+        pg.click('a[href="#site"]')
+        pg.click('[data-types] [data-v=road]'); pg.click('[data-types] [data-v=water]')
+        pg.click('[data-hz=road_traffic] [data-v=yes]'); pg.click('[data-hz=water_boat] [data-v=no]'); pg.wait_for_timeout(1600)
+        summary = pg.inner_text('#sumType')
+        check('Road' in summary and '2 of 11' in summary and '1 no' in summary, 'site types show their checks and count the answers')
+        check(pg.locator('[data-hz^=cliff_]').count() == 0, 'checks of unselected types stay hidden')
+        for width in (320, 390):
+            pg.set_viewport_size({'width': width, 'height': 844}); pg.wait_for_timeout(200)
+            check(pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), f'site type section fits {width}px')
+        shot('03_site_type')
         # landslide
-        pg.click('a[href="#site"]'); pg.check('[data-slide=cracks]'); pg.wait_for_timeout(1600)
+        pg.check('[data-slide=cracks]'); pg.wait_for_timeout(1600)
         check('Stop work' in pg.inner_text('#lvlPanel'), 'critical sign gives Stop work')
         # PDFs and backup
         pg.click('a[href="#reports"]')
@@ -113,6 +129,27 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as prof:
         # persistence
         pg.reload(); pg.wait_for_timeout(1500)
         check(pg.locator('#roll .row').count() == 3 and pg.inner_text('#sumBig') == '2 of 3', 'records survive a reload')
+        pg.click('a[href="#site"]')
+        check(pg.get_attribute('[data-hz=water_boat] [data-v=no]', 'aria-pressed') == 'true', 'site type answers survive a reload')
+        pg.click('a[href="#today"]')
+        # a second phone: restore from the first screen, then create the account without a photo
+        fresh = tempfile.mkdtemp()
+        c2 = pw.chromium.launch_persistent_context(fresh, **({'executable_path': os.environ['CHROME_PATH']} if os.environ.get('CHROME_PATH') else {}), viewport={'width': 320, 'height': 640})
+        p2 = c2.pages[0] if c2.pages else c2.new_page(); p2.on('pageerror', lambda e: errors.append(str(e)))
+        p2.goto(URL); p2.wait_for_selector('.welcome', timeout=15000)
+        p2.set_input_files('#welFile', str(b)); p2.click('.dlgw [data-a="1"]:has-text("Import")')
+        p2.wait_for_function("document.querySelector('[data-wmsg]').textContent.includes('restored')", timeout=60000)
+        check(p2.locator('#roll .row').count() == 3, 'restore from the first screen brings the crew back')
+        p2.reload(); p2.wait_for_selector('.welcome', timeout=15000)
+        check(p2.locator('.welcome [data-a=exp]').count() == 1, 'with records and no account, backing up is offered')
+        p2.screenshot(path=str(OUT / '04_welcome_records.png'))
+        p2.click('.welcome [data-a=new]')
+        p2.fill('.dlgw input[data-i="0"]', 'No Photo'); p2.fill('.dlgw input[data-i="3"]', 'site1234'); p2.fill('.dlgw input[data-i="4"]', 'site1234')
+        p2.click('form.dlg [data-a="1"]'); p2.wait_for_selector('.code-big', timeout=15000); p2.click('.dlgw:last-of-type [data-a="1"]'); p2.wait_for_timeout(400)
+        check(p2.locator('.welcome').count() == 0, 'account without a photo closes the first screen')
+        p2.reload(); p2.wait_for_timeout(1500)
+        check(p2.locator('.welcome').count() == 0, 'first screen does not return once the account exists')
+        c2.close()
         # themes and sizes
         for sk in ['sun', 'hivis', 'midnight', 'auto']:
             pg.click('#setBtn'); pg.click(f'[data-skin-set={sk}]'); pg.click('.sh-head [data-close]'); shot(f'theme_{sk}')

@@ -1,9 +1,9 @@
-# HSE Site Check: user guide
+# HSE Check: user guide
 
 ## 1. First-time setup (HSE officer)
 
 1. Open **Settings** (the gear icon at the top right).
-2. Tap **Create HSE officer account**. Enter your name, designation, employee ID if you have one, and a password of at least 6 characters.
+2. Tap **Create HSE officer account** (also offered on the first screen, with **Restore from a backup**). A photo is optional. Enter your name, designation, employee ID if you have one, and a password of at least 6 characters.
 3. **Write down the recovery code** the app shows you and keep it away from the phone. If you forget the password, the code signs you in once so you can set a new one.
 4. Choose a **theme**. Sunlight is the easiest to read outdoors, and Hi-vis and Midnight blue suit low light.
 5. Go to **Reports → Project details** and fill in the project, site, contractor and your name. These are printed on every PDF.
@@ -36,6 +36,7 @@ The rings around each PPE sign on the list show the status: green means worn, re
 
 On the **Site** tab, everything saves by itself.
 - **Weather**, and whether it rained in the last 24 hours.
+- **Site type:** choose every type that applies today (for example Road and Cliff), then answer Yes, No or N/A for each check. "Use last choice" repeats your previous selection.
 - **Landslide warning signs:** walk the slope above and below the work area and tick only what you see. Cracks, bulging or movement, and rockfall are critical.
 - The app suggests a level:
   - **Stop work:** any critical sign, or three or more signs.
@@ -47,7 +48,7 @@ On the **Site** tab, everything saves by itself.
 
 ## 5. Reports
 
-- **Daily report PDF:** project details, summary tiles, landslide level, warning signs, site controls, incidents, notes and site photos. It then shows every person checked, with their photo, PPE colours and status, and anyone not checked. It ends with signature lines.
+- **Daily report PDF:** project details, summary tiles, site type checks, landslide level, warning signs, site controls, incidents, notes and site photos. It then shows every person checked, with their photo, PPE colours and status, and anyone not checked. It ends with signature lines.
 - **Person record PDF:** one person's details, PPE issued and every daily check, newest first.
 - **Crew and PPE register PDF:** everyone on site with their ID photo and PPE colours, on a landscape page.
 - **Copy summary:** a short text version to paste into WhatsApp or email.

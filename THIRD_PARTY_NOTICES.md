@@ -1,6 +1,6 @@
 # Third-party notices
 
-HSE Site Check includes the open-source components below. Each licence allows free use, modification and redistribution, including commercial use and app-store distribution, as long as these notices are kept.
+HSE Check includes the open-source components below. Each licence allows free use, modification and redistribution, including commercial use and app-store distribution, as long as these notices are kept.
 
 | Component | Version | Licence | Used for |
 |---|---|---|---|

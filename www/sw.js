@@ -1,6 +1,6 @@
 // Author::ImaadUllahKhanYameen
-// HSE Site Check offline cache. Bump VERSION on every release so phones pick up the update.
-const VERSION = '1.1.0';
+// HSE Check offline cache. Bump VERSION on every release so phones pick up the update.
+const VERSION = '1.2.0';
 const CACHE = 'hse-site-check-' + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',

@@ -4,8 +4,8 @@
 // Safe to run more than once.
 import fs from 'node:fs';
 
-const CAMERA_TEXT = 'HSE Site Check uses the camera to photograph workers wearing their PPE and site conditions for your daily HSE records.';
-const PHOTOS_TEXT = 'HSE Site Check lets you pick an existing photo of a worker or the site from your library.';
+const CAMERA_TEXT = 'HSE Check uses the camera to photograph workers wearing their PPE and site conditions for your daily HSE records.';
+const PHOTOS_TEXT = 'HSE Check lets you pick an existing photo of a worker or the site from your library.';
 let changed = 0;
 
 // ---------- Android ----------
@@ -36,6 +36,33 @@ if (fs.existsSync(gradle)) {
     .replace(/versionName "[^"]*"/, `versionName "${name}"`);
   fs.writeFileSync(gradle, g);
   console.log(`Android: version ${name} (code ${code})`);
+}
+
+// ---------- Android release signing, from key.properties in the project folder (git-ignored) ----------
+if (fs.existsSync(gradle)) {
+  const g = fs.readFileSync(gradle, 'utf8');
+  if (!g.includes('// hse-signing')) {
+    fs.appendFileSync(gradle, `
+// hse-signing (added by scripts/patch-native.mjs)
+def hseKeyFile = rootProject.file('../key.properties')
+if (hseKeyFile.exists()) {
+    def hseKeys = new Properties()
+    hseKeyFile.withInputStream { hseKeys.load(it) }
+    android {
+        signingConfigs {
+            upload {
+                storeFile file(hseKeys['storeFile'])
+                storePassword hseKeys['storePassword']
+                keyAlias hseKeys['keyAlias']
+                keyPassword hseKeys['keyPassword']
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.upload } }
+    }
+}
+`);
+    console.log('Android: release signing added');
+  }
 }
 
 // ---------- iOS ----------
