@@ -48,6 +48,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as prof:
     ctx = pw.chromium.launch_persistent_context(prof, **({'executable_path': os.environ['CHROME_PATH']} if os.environ.get('CHROME_PATH') else {}), viewport={'width': 390, 'height': 844}, device_scale_factor=2, accept_downloads=True)
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
     errors = []
+    # a pretend Android bridge that the real one cannot replace
+    ctx.add_init_script("window.sentWidget = []; const bridge = { isNative: false, platform: 'android', widget: d => sentWidget.push(d), pinWidget: async () => false }; Object.defineProperty(window, 'HSENative', { get: () => bridge, set() {} });")
     pg.on('pageerror', lambda e: errors.append(str(e)))
     def shot(n): pg.screenshot(path=str(OUT / f'{n}.png'))
     def download(selector, name):
@@ -150,6 +152,10 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as prof:
         p2.reload(); p2.wait_for_timeout(1500)
         check(p2.locator('.welcome').count() == 0, 'first screen does not return once the account exists')
         c2.close()
+        # home-screen widget: what the app would send to Android
+        w = pg.evaluate("() => JSON.parse(sentWidget.at(-1))"); names = [n for n, _ in people]
+        check('checked today' in w['lines'][0] and 'Slope' in w['lines'][2] and len(w['bg']) == 7 and names and not any(n.strip() and n.strip() in str(w) for n in names), f"widget gets counts, no names {w['lines']}")
+        pg.click('#setBtn'); pg.click('[data-set=widget]'); pg.wait_for_function("document.body.innerText.includes('choose Widgets')"); check(True, 'widget button explains what to do when the launcher cannot add it'); pg.click('.sh-head [data-close]')
         # themes and sizes
         for sk in ['sun', 'hivis', 'midnight', 'auto']:
             pg.click('#setBtn'); pg.click(f'[data-skin-set={sk}]'); pg.click('.sh-head [data-close]'); shot(f'theme_{sk}')

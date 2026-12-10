@@ -24,6 +24,38 @@ if (fs.existsSync(manifest)) {
   } else console.log('Android: already patched');
 }
 
+// ---------- Android home-screen widget ----------
+const main = 'android/app/src/main/';
+if (fs.existsSync(manifest)) {
+  const java = main + 'java/com/yameen/hsecheck/';
+  const from = name => fs.readFileSync('native/widget/' + name, 'utf8').replace(/\r/g, '').replaceAll('PACKAGE', 'com.yameen.hsecheck');
+  for (const dir of ['res/layout', 'res/xml']) fs.mkdirSync(main + dir, { recursive: true });
+  fs.writeFileSync(java + 'InfoWidget.java', from('InfoWidget.java'));
+  fs.writeFileSync(java + 'WidgetsPlugin.java', from('WidgetsPlugin.java'));
+  fs.writeFileSync(main + 'res/layout/widget_info.xml', from('widget_info.xml'));
+  fs.writeFileSync(main + 'res/xml/widget_provider.xml', from('widget_provider.xml'));
+  fs.writeFileSync(java + 'MainActivity.java', `// Author::ImaadUllahKhanYameen
+package com.yameen.hsecheck;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(WidgetsPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+`);
+  const xml = fs.readFileSync(manifest, 'utf8');
+  if (!xml.includes('.InfoWidget')) fs.writeFileSync(manifest, xml.replace(/( *)<\/application>/, (end) => from('receiver.xml') + end));
+  const strings = main + 'res/values/strings.xml';
+  const s = fs.readFileSync(strings, 'utf8');
+  if (!s.includes('widget_about')) fs.writeFileSync(strings, s.replace('</resources>', '    <string name="widget_about">Roll call today</string>\n    <string name="widget_empty">Open HSE Check to fill this in.</string>\n</resources>'));
+  console.log('Android: home-screen widget added');
+}
+
 // ---------- Android version, taken from package.json ----------
 const gradle = 'android/app/build.gradle';
 if (fs.existsSync(gradle)) {

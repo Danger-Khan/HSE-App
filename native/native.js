@@ -1,7 +1,7 @@
 // Author::ImaadUllahKhanYameen
 // Native bridge for the installed Android / iOS app (Capacitor).
 // Bundled to www/vendor/native.js with: npm run build:native
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
@@ -14,7 +14,12 @@ function toBase64(blob) {
   });
 }
 
+const widgets = registerPlugin('Widgets'); // Android home-screen widget, added by scripts/patch-native.mjs
+const android = Capacitor.getPlatform() === 'android';
+
 window.HSENative = {
+  widget(data) { if (android) widgets.update({ data }).catch(() => {}); },
+  pinWidget: () => widgets.pin({}).then(r => r.asked, () => false),
   isNative: Capacitor.isNativePlatform(),
   platform: Capacitor.getPlatform(),
   // Writes a PDF or backup, then opens the share sheet so the user can

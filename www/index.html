@@ -698,7 +698,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
 const HELP=`<ol style="padding-left:20px;margin:0 0 10px"><li><b>First open or Settings:</b> create the HSE officer account, with a photo if you like. The officer is the admin and the only one who can change the crew.</li><li><b>Crew:</b> add each person with the PPE you issued and its colour.</li><li><b>Today:</b> tap Start roll call. Take each person's photo, mark each PPE item Worn, Missing or Damaged, then Save &amp; next.</li><li><b>Site:</b> record weather, choose the site type and answer its checks, then landslide warning signs, site controls, incidents, notes and site photos. Changes save by themselves.</li><li><b>Reports:</b> download the daily PDF, one person's record, or the crew and PPE register. Copy summary gives a text version for WhatsApp.</li></ol><p>The landslide level is a guide from what you tick. It does not replace an engineer's inspection or your project's HSE plan.</p>`;
 const PRIVACY=`<p>No accounts, adverts or tracking. The app sends nothing to the developer.</p><p><b>Camera:</b> used only when you tap Take photo or Add site photo. The app explains this first, then your phone asks for permission. You can always pick from the gallery instead.</p><p><b>Storage:</b> records and photos stay in this app's storage: your Claude account for the web version, this device for the installed app.</p><p><b>Files:</b> PDFs and backups are saved only when you tap Download or Export.</p><p>Photos show faces and names. Tell your crew why photos are taken and keep PDFs where only authorised people can see them.</p>`;
-function applySkin(k){const r=document.documentElement;if(!k||k==='auto')r.removeAttribute('data-skin');else r.setAttribute('data-skin',k);S.skin=k||'auto';ls.set('hse.skin',S.skin);const m=$('meta[name=theme-color]');if(m)m.content=BANDC[S.skin]||BANDC.auto}
+function applySkin(k){const r=document.documentElement;if(!k||k==='auto')r.removeAttribute('data-skin');else r.setAttribute('data-skin',k);S.skin=k||'auto';ls.set('hse.skin',S.skin);const m=$('meta[name=theme-color]');if(m)m.content=BANDC[S.skin]||BANDC.auto;if(S.db)feedWidget()}
 function openSettings(){sheet('<div class="sh-head"><div class="ttl"><b>Settings</b><small>Themes, HSE officer account, backup and help</small></div><button class="x" data-close aria-label="Close">×</button></div><div class="sh-body acc" id="setBody"></div>','settings');drawSettings()}
 async function drawSettings(){
  const b=$('#setBody');if(!b)return;const op=k=>S.open.has('s_'+k)?'open':'';const nat=!!(window.HSENative&&window.HSENative.isNative);
@@ -712,6 +712,7 @@ async function drawSettings(){
  <p class="hint" style="margin-top:0">Records are kept ${where} A backup file holds everything, photos included, so you can move to a new phone.</p>
  <div class="row2"><button class="btn ghost" data-set="export">Export backup</button><button class="btn ghost" data-set="import">Import backup</button></div><input type="file" id="impFile" accept=".json,application/json" hidden>
  <div id="installBox"></div>
+ ${window.HSENative&&window.HSENative.pinWidget&&window.HSENative.platform==='android'?`<h3>Home screen widget</h3><p class="hint" style="margin-top:0">Shows how many people are checked today and the slope level. No names or photos.</p><button class="btn ghost" data-set="widget">${ICON.box} Add the widget</button>`:''}
  <h3>Help, privacy and licences</h3>
  <details data-sec="s_help" ${op('help')}><summary>How to use</summary><div class="sec">${HELP}</div></details>
  <details data-sec="s_priv" ${op('priv')}><summary>Privacy and permissions</summary><div class="sec">${PRIVACY}</div></details>
@@ -730,6 +731,7 @@ async function settingsAction(a){
  if(a==='lock'){lockNow();return}
  if(a==='remove'){await removePw();drawSettings();return}
  if(a==='export'){exportBackup();return}
+ if(a==='widget'){if(!await window.HSENative.pinWidget())toast('Long-press the home screen, choose Widgets, then HSE Check.');return}
  if(a==='import'){if(locked()){if(await requireAdmin())toast('Signed in. Tap Import backup again.');drawSettings();return}$('#impFile').click();return}
  if(a==='desk'){try{await S.desktop.install.request()}catch(e){toast('Install was not completed.')}return}
  if(a==='pwa'&&S.installEvt){const ev=S.installEvt;S.installEvt=null;try{ev.prompt();await ev.userChoice}catch(e){}drawSettings()}
@@ -741,8 +743,15 @@ function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'toda
 async function setDate(d){if(!d||d===S.date)return;if(S.dirty)await saveDay();S.date=d;$('#date').value=d;$('#repDate').value=d;S.dirty=false;subDate();renderLists()}
 
 /* ---------- render ---------- */
+// Home-screen widget: counts and the slope level only. Others can see it, so no names, photos or places.
+const hexOf=v=>{const p=document.createElement('i');p.style.color=`var(${v})`;document.body.append(p);const c=getComputedStyle(p).color.match(/[\d.]+/g);p.remove();return c&&c.length>=3?'#'+c.slice(0,3).map(x=>Math.round(+x).toString(16).padStart(2,'0')).join(''):''};
+let lastWidget='';
+function feedWidget(){const N=window.HSENative;if(!N||!N.widget||S.date!==today())return;
+ const list=crewToday();let ok=0,bad=0;list.forEach(p=>{const s=evalCheck(S.checks[p.id]).state;if(s==='ok')ok++;else if(s==='bad')bad++});
+ const n=list.length,d=JSON.stringify({day:S.date,lines:n?[`${ok+bad} of ${n} checked today`,`${bad} with PPE issues`,`Slope: ${LEVELS[level(S.draft)].t}`]:['No crew added yet'],stale:n?[`0 of ${n} checked today`,'Start the roll call']:['No crew added yet'],bg:hexOf('--panel'),ink:hexOf('--ink'),accent:hexOf('--blue')});
+ if(d!==lastWidget){lastWidget=d;N.widget(d)}}
 function renderLists(){renderToday();renderCrew();renderRepSelect();repSub();renderHeader()}
-function renderHeader(){$('#siteName').textContent=[S.cfg.project,S.cfg.site].filter(Boolean).join(' · ')||'Construction and landslide safety';const L=LEVELS[level(S.draft)];const el=$('#lvlChip');el.className='lvl '+L.c;$('b',el).textContent=L.t}
+function renderHeader(){feedWidget();$('#siteName').textContent=[S.cfg.project,S.cfg.site].filter(Boolean).join(' · ')||'Construction and landslide safety';const L=LEVELS[level(S.draft)];const el=$('#lvlChip');el.className='lvl '+L.c;$('b',el).textContent=L.t}
 const crewToday=()=>S.crew.filter(p=>!p.left||S.checks[p.id]).sort(byName);
 const emptyCard=()=>`<div class="card empty"><h3 style="margin-top:0">Start with your crew</h3><ol><li>Add each person and the PPE you issued, with its colour.</li><li>On site, open Today, tap a person and take their photo.</li><li>Download the daily PDF from Reports.</li></ol><button class="btn pri" data-add>+ Add first person</button></div>`;
 function rowHTML(p){

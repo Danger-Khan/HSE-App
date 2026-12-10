@@ -49,7 +49,7 @@ CSS first: theme variables use `light-dark()`, and `:root[data-skin=…]` blocks
 
 ## Other files
 - `native/native.js` is the Capacitor bridge (Filesystem and Share). It is bundled into `www/vendor/native.js` with `npm run build:native` after `npm install`.
-- `scripts/patch-native.mjs` adds camera permission strings to `android/` and `ios/` after `cap add`.
+- `scripts/patch-native.mjs` adds camera permission strings to `android/` and `ios/` after `cap add`, and the Android home-screen widget from `native/widget/` (counts only, fed by `feedWidget()`). Keep Gradle 8.14.3 in `android/`: 9.6 and later break the Android plugin used here.
 - `tools/walkthrough/` holds `film.py`, which re-films `media/HSE_Site_Check_Walkthrough.mp4` from the real app (needs ffmpeg), and `mix.py`, which syncs a one-take narration MP3 to the scenes.
 - `dist/artifact/index.html` is the Claude artifact version. Claude republishes it to the existing artifact when asked; editing it here doesn't change the published page.
 - `docs/` holds the user guide, publishing guide, store listing, privacy policy and security notes. `store/` holds the store graphics and screenshots.
