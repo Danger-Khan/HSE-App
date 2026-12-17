@@ -1,0 +1,45 @@
+# Author::ImaadUllahKhanYameen
+# Checks every pull request: the built app matches src/app.html, and the
+# end-to-end browser test (tests/e2e.py) passes.
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Build and browser test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build from src/app.html
+        run: npm run build
+      - name: Built files match the source
+        run: |
+          if ! git diff --quiet -- www dist; then
+            echo "www/ or dist/ is out of date. Run npm run build and commit the result."
+            git diff --stat -- www dist
+            exit 1
+          fi
+      - name: Install the browser test tools
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Run tests/e2e.py
+        run: python tests/e2e.py
+      - name: Keep the test output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-output
+          path: tests/out/
+          if-no-files-found: ignore
