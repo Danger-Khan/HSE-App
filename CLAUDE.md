@@ -19,7 +19,7 @@ Owner: Engr. Imaad Ullah Khan Yameen · MIT licence · GitHub: `Danger-Khan/HSE-
 ## Commands
 - `npm run build` builds both outputs (needs Node only).
 - `npm run dev` builds, then serves `www` at http://localhost:8080.
-- `npm test` runs `python tests/e2e.py`: 16 browser checks of the full flow. One-time setup: `pip install playwright pillow`, then `python -m playwright install chromium`. Run it after every change; it must end with `0 failed`.
+- `npm test` runs `python tests/e2e.py`: 30 browser checks of the full flow. One-time setup: `pip install playwright pillow`, then `python -m playwright install chromium`. Run it after every change; it must end with `0 failed`.
 - `npm run android` / `npm run ios` build the local native projects (need Android Studio or Xcode). `npm run sync` copies `www` into them.
 - APK without Android Studio: push to `main`. `.github/workflows/build-android.yml` builds the APK on GitHub Actions; download it from the run's Artifacts. The `packages: 'platform-tools'` line is required: the action's default asks for a removed SDK package and fails.
 

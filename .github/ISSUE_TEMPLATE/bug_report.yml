@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in HSE Check does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach photos of real workers or their personal details. Use sample names.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you using the app?
+      options: [Android app, iPhone app, Web app (installed), Web browser, Claude version]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Settings shows the version.
+      placeholder: "1.2.0"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps to reproduce, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and system
+      placeholder: Poco F5 Pro, Android 15
